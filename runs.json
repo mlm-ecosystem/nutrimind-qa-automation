@@ -1,5 +1,22 @@
 [
   {
+    "key": "46609527513-1",
+    "number": 25,
+    "attempt": 1,
+    "commit": "6559c77",
+    "branch": "main",
+    "date": "2026-12-01T08:43:15Z",
+    "actions_url": "https://github.com/mlm-ecosystem/nutrimind-qa-automation/actions/runs/46609527513",
+    "statistic": {
+      "failed": 1,
+      "broken": 2,
+      "skipped": 0,
+      "passed": 34,
+      "unknown": 0,
+      "total": 37
+    }
+  },
+  {
     "key": "45613573048-1",
     "number": 24,
     "attempt": 1,
