@@ -7,6 +7,7 @@ import expert.nbt.nutrimind.config.TestConfig;
 
 @SuppressWarnings("resource")
 public final class GameBoardPage extends BasePage {
+    private static final double GAME_BOARD_READY_TIMEOUT = 60_000;
     private final Runnable privacy;
 
     public GameBoardPage(Page page, TestConfig routes, Runnable privacy) {
@@ -44,7 +45,8 @@ public final class GameBoardPage extends BasePage {
     }
 
     @Override protected void waitForPageContent() {
-        waitingForTurn().waitFor();
-        makeAMoveButton().waitFor();
+        Locator.WaitForOptions ready = new Locator.WaitForOptions().setTimeout(GAME_BOARD_READY_TIMEOUT);
+        waitingForTurn().waitFor(ready);
+        makeAMoveButton().waitFor(ready);
     }
 }

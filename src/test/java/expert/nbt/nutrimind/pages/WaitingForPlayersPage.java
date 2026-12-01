@@ -48,15 +48,15 @@ public final class WaitingForPlayersPage extends BasePage {
 
     public GameBoardPage startTheGame() {
         waitUntilReady();
+        preparingDescription().waitFor();
+        startTheGameButton().waitFor();
         page().waitForCondition(() -> startTheGameButton().isEnabled());
-        page().waitForTimeout(3_000);
+        page().waitForTimeout(1_000);
         startTheGameButton().click();
         return ready(new GameBoardPage(page(), routes(), privacy));
     }
 
     @Override protected void waitForPageContent() {
-        preparingDescription().waitFor();
         editDataButton().waitFor();
-        startTheGameButton().waitFor();
     }
 }
