@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import expert.nbt.nutrimind.config.TestConfig;
+import java.net.URI;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("resource")
@@ -26,6 +27,10 @@ public final class WaitingForPlayersPage extends BasePage {
                 .filter(new Locator.FilterOptions().setVisible(true));
     }
 
+    public Locator preparingDescription() {
+        return page().getByText("Preparing for the game", new Page.GetByTextOptions().setExact(true));
+    }
+
     public ShareTheGameModal openShareTheGame() {
         page().getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Share the game").setExact(true)).click();
@@ -37,13 +42,21 @@ public final class WaitingForPlayersPage extends BasePage {
                 new Page.GetByRoleOptions().setName("Start the game").setExact(true));
     }
 
+    public String roomUuid() {
+        return URI.create(page().url()).getPath().replaceFirst(".*/", "");
+    }
+
     public GameBoardPage startTheGame() {
         waitUntilReady();
+        page().waitForCondition(() -> startTheGameButton().isEnabled());
+        page().waitForTimeout(3_000);
         startTheGameButton().click();
-        return ready(new GameBoardPage(page(), routes()));
+        return ready(new GameBoardPage(page(), routes(), privacy));
     }
 
     @Override protected void waitForPageContent() {
+        preparingDescription().waitFor();
         editDataButton().waitFor();
+        startTheGameButton().waitFor();
     }
 }

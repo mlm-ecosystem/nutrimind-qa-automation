@@ -3,6 +3,7 @@ package expert.nbt.nutrimind.pages;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.WaitForSelectorState;
 import expert.nbt.nutrimind.config.TestConfig;
 import java.util.regex.Pattern;
 
@@ -34,8 +35,16 @@ public final class EditingRoomPage extends BasePage {
                 new Page.GetByRoleOptions().setName("Save").setExact(true));
     }
 
-    public Locator quest(String name) {
+    private Locator quest(String name) {
+        // Quest cards are non-semantic div elements; locate the card by its visible title.
         return page().getByText(name, new Page.GetByTextOptions().setExact(true))
+                .locator("xpath=ancestor::div[contains(@class, 'item-rq')]")
+                .filter(new Locator.FilterOptions().setVisible(true));
+    }
+
+    private Locator difficultyLevelOptions() {
+        return page().locator("app-tmp-wt-player-info .gender-select").last()
+                .locator(".item-gender")
                 .filter(new Locator.FilterOptions().setVisible(true));
     }
 
@@ -56,7 +65,25 @@ public final class EditingRoomPage extends BasePage {
     }
 
     public void selectQuest(String name) {
-        quest(name).click();
+        waitUntilReady();
+        page().waitForResponse(response -> response.request().method().equals("GET")
+                        && response.url().matches(".*/quests/\\d+$")
+                        && response.status() == 200,
+                () -> quest(name).click());
+        page().waitForTimeout(1_000);
+        waitUntilReady();
+    }
+
+    public void selectDifficultyLevelOne() {
+        Locator levelOne = difficultyLevelOptions()
+                .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^(?:check\\s*)?1$")));
+        levelOne.waitFor();
+        Locator selectedLevelOne = levelOne.and(page().locator(".item-gender.selected"));
+        if (!selectedLevelOne.isVisible()) {
+            levelOne.click();
+            page().waitForTimeout(1_000);
+        }
+        selectedLevelOne.waitFor();
     }
 
     public WaitingForPlayersPage saveEdits() {
@@ -80,5 +107,7 @@ public final class EditingRoomPage extends BasePage {
         playerName().waitFor();
         cancelButton().waitFor();
         saveButton().waitFor();
+        page().getByText("Creating room...", new Page.GetByTextOptions().setExact(true))
+                .waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
     }
 }

@@ -7,8 +7,11 @@ import expert.nbt.nutrimind.config.TestConfig;
 
 @SuppressWarnings("resource")
 public final class GameBoardPage extends BasePage {
-    public GameBoardPage(Page page, TestConfig routes) {
+    private final Runnable privacy;
+
+    public GameBoardPage(Page page, TestConfig routes, Runnable privacy) {
         super(page, routes);
+        this.privacy = privacy;
     }
 
     public Locator waitingForTurn() {
@@ -27,7 +30,17 @@ public final class GameBoardPage extends BasePage {
 
     public GoalDescriptionModal openGoalDescription() {
         goalDetailsLink().click();
-        return ready(new GoalDescriptionModal(page(), routes()));
+        return ready(new GoalDescriptionModal(page(), routes(), privacy));
+    }
+
+    public Locator quitTheGameButton() {
+        // The icon-only exit control has no accessible name; scope its role locator to the component.
+        return page().locator("app-exit-game").getByRole(AriaRole.BUTTON);
+    }
+
+    public QuitGameModal openQuitGame() {
+        quitTheGameButton().click();
+        return ready(new QuitGameModal(page(), routes(), privacy));
     }
 
     @Override protected void waitForPageContent() {

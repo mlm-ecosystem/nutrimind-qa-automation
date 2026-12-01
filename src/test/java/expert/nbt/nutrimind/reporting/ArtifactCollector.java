@@ -17,11 +17,16 @@ public final class ArtifactCollector {
     public ArtifactCollector(AllureArtifactSink sink) { this(sink, Path.of("target", "artifacts")); }
     public ArtifactCollector(AllureArtifactSink sink, Path root) { this.sink = sink; this.root = root; }
 
-    public void finish(BrowserContext context, boolean tracing, boolean sensitive, String testId, boolean failed) {
+    public void finish(BrowserContext context, boolean tracing, boolean sensitive, String testId, boolean failed,
+                       String devToolsConsole, String devToolsNetwork) {
         if (context == null) return;
         Path directory = root.resolve(testId);
         try {
+            if (devToolsNetwork != null && devToolsNetwork.contains("/game-start")) {
+                attachText(directory, "devtools-network", "DevTools network", devToolsNetwork);
+            }
             if (failed) {
+                attachText(directory, "devtools-console", "DevTools console", devToolsConsole);
                 int index = 0;
                 for (Page current : context.pages()) {
                     String name = "page-" + index++;
@@ -43,6 +48,17 @@ public final class ArtifactCollector {
             if (tracing) stopTrace(context, failed && !sensitive ? directory : null);
         }
         if (failed && sensitive) log.info("Private session: masked screenshots are attached; trace is omitted");
+    }
+    private void attachText(Path directory, String fileName, String attachmentName, String content) {
+        if (content == null || content.isBlank()) return;
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        try {
+            Files.createDirectories(directory);
+            Files.write(directory.resolve(fileName + ".log"), bytes);
+        } catch (Exception e) {
+            diagnosticFailure("artifact file", e);
+        }
+        attach(attachmentName, "text/plain", bytes, ".log");
     }
     private void stopTrace(BrowserContext context, Path directory) {
         try {

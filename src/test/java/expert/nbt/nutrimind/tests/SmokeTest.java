@@ -19,7 +19,9 @@ import expert.nbt.nutrimind.pages.PlansModal;
 import expert.nbt.nutrimind.pages.ProgressModal;
 import expert.nbt.nutrimind.pages.GameBoardPage;
 import expert.nbt.nutrimind.pages.GoalDescriptionModal;
+import expert.nbt.nutrimind.pages.QuitGameModal;
 import expert.nbt.nutrimind.support.UiAssertions;
+import expert.nbt.nutrimind.support.GameStartApi;
 import io.qameta.allure.*;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -46,7 +48,8 @@ public final class SmokeTest extends BaseTest {
                 {"UK", "Трансформаційна гра"},
                 {"EN", "Transformation game"}
         };
-        openLogin("UK");
+        login().open();
+        login().selectLanguage("UK");
         for (String[] expected : translations) {
             login().selectLanguage(expected[0]);
             UiAssertions.visible(login().title(), "the login title is visible in " + expected[0]);
@@ -56,7 +59,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 2: Переход по ссылке «Правила игры»")
     public void openGameRules(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         try {
             APIResponse response = game.openRules();
@@ -72,7 +76,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 3: Авторизация с валидными учетными данными")
     public void loginWithValidCredentials(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         UiAssertions.url(game.page(), Pattern.compile("^https?://[^/?#]+/step-one(?:\\?.*)?$"), "successful login opens the game-type selection page");
         UiAssertions.text(game.heading(), "Choose a game type", "the game-type selection heading is displayed");
@@ -81,7 +86,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 4: Авторизации с некорректным паролем и валидный email")
     public void rejectInvalidPassword(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         login().submitCredentials(new Credentials("invalid-password", user.username(), "invalid-password"));
         UiAssertions.visible(login().loginError(), "an authentication error is displayed for an invalid password");
         UiAssertions.url(login().page(), config.game(""), "the user remains on the login page after an invalid password");
@@ -91,7 +97,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 5: Авторизации с валидным паролем и невалидным email")
     public void rejectInvalidEmail(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         login().submitCredentials(new Credentials("invalid-email", "invalid@test.com", user.password()));
         UiAssertions.visible(login().loginError(), "an authentication error is displayed for an invalid email");
         UiAssertions.url(login().page(), config.game(""), "the user remains on the login page after an invalid email");
@@ -101,7 +108,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 6: Выход из авторизованной сессии")
     public void logoutFromAuthenticatedSession(Credentials user) {
-        openLogin("UK");
+        login().open();
+        login().selectLanguage("UK");
         ChooseGameTypePage game = login().login(user);
         game.openLogoutDialog();
         UiAssertions.containsText(game.logoutDialog(), "Ви впевнені що хочете вийти з системи?", "the logout confirmation is displayed");
@@ -113,7 +121,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", description = "Smoke - 7: Открытие страницы регистрации")
     public void openRegistrationPage() {
-        openLogin("UK");
+        login().open();
+        login().selectLanguage("UK");
         RegistrationPage registration = login().openRegistration();
         UiAssertions.url(registration.page(), Pattern.compile("^https?://[^/?#]+/uk/signup(?:\\?.*)?$"), "the registration page opens");
         UiAssertions.text(registration.heading(), "Реєстрація", "the registration heading is displayed");
@@ -122,7 +131,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", description = "Smoke - 8: Открытие страницы восстановления пароля")
     public void openPasswordRecoveryPage() {
-        openLogin("RU");
+        login().open();
+        login().selectLanguage("RU");
         RecoveryPage recovery = login().openRecovery();
         recovery.openPasswordReset();
         UiAssertions.url(recovery.page(), Pattern.compile("^https?://[^/?#]+/ru/request-password-reset(?:\\?.*)?$"), "the password-recovery page opens");
@@ -139,7 +149,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 10: Выбор типа игры ROLE в одиночной игре")
     public void selectRoleInSoloGame(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGameSoloPage soloGame = login().login(user).chooseSoloGame();
         soloGame.selectGameType("ROLE");
         UiAssertions.url(soloGame.page(), Pattern.compile("^https?://[^/?#]+/create-game;view=one-player(?:\\?.*)?$"), "the solo-game creation page opens");
@@ -149,7 +160,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 11: Переключение между типами QUEST и ROLE в одиночной игре")
     public void switchQuestAndRoleInSoloGame(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGameSoloPage soloGame = login().login(user).chooseSoloGame();
         soloGame.selectGameType("QUEST");
         soloGame.selectGameType("ROLE");
@@ -161,7 +173,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 12: Блокирование создания командной игры без названия")
     public void preventCreatingTeamGameWithoutName(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGamePlayInTeamPage teamGame = login().login(user).chooseTeamGame().selectOrganizer();
         UiAssertions.url(teamGame.page(), Pattern.compile("^https?://[^/?#]+/create-game;view=many-players(?:\\?.*)?$"), "the team-game creation page opens");
         UiAssertions.attribute(teamGame.gameName(), "required", "", "Game name is required");
@@ -170,7 +183,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 13: Блокирование создания командной игры с названием из пробелов")
     public void preventCreatingTeamGameWithWhitespaceOnlyName(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGamePlayInTeamPage teamGame = login().login(user).chooseTeamGame().selectOrganizer();
         teamGame.enterGameName("   ");
         UiAssertions.url(teamGame.page(), Pattern.compile("^https?://[^/?#]+/create-game;view=many-players(?:\\?.*)?$"), "the team-game creation page remains open");
@@ -179,7 +193,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 14: Создание защищённой командной игры")
     public void createProtectedTeamGame(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGamePlayInTeamPage teamGame = login().login(user).chooseTeamGame().selectOrganizer();
         teamGame.enterGameName("Smoke14-" + UUID.randomUUID().toString().substring(0, 8));
         teamGame.enterSecurityCode("1234");
@@ -191,7 +206,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 15: Удаление только что созданной командной игры")
     public void deleteNewTeamGame(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGamePlayInTeamPage teamGame = login().login(user).chooseTeamGame().selectOrganizer();
         teamGame.enterGameName("Smoke15-" + UUID.randomUUID().toString().substring(0, 8));
         teamGame.enterSecurityCode("1234");
@@ -206,7 +222,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 16: Валидация обязательного поля Player name при редактировании")
     public void requirePlayerNameWhenEditing(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGamePlayInTeamPage teamGame = login().login(user).chooseTeamGame().selectOrganizer();
         teamGame.enterGameName("Smoke16-" + UUID.randomUUID().toString().substring(0, 8));
         teamGame.enterSecurityCode("1234");
@@ -225,7 +242,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 17: Открытие модального окна Поделиться")
     public void openShareTheGameModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGamePlayInTeamPage teamGame = login().login(user).chooseTeamGame().selectOrganizer();
         teamGame.enterGameName("Smoke17-" + UUID.randomUUID().toString().substring(0, 8));
         teamGame.enterSecurityCode("1234");
@@ -241,7 +259,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "secondaryUser", description = "Smoke - 18: Закрытие модального окна Поделиться кнопкой Закрыть")
     public void closeShareTheGameModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGamePlayInTeamPage teamGame = login().login(user).chooseTeamGame().selectOrganizer();
         teamGame.enterGameName("Smoke18-" + UUID.randomUUID().toString().substring(0, 8));
         teamGame.enterSecurityCode("1234");
@@ -257,7 +276,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "secondaryUser", description = "Smoke - 19: Вход в защищённую комнату с корректным кодом")
     public void joinProtectedRoomWithCorrectCode(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         JoinTheGamePage games = login().login(user).chooseTeamGame().selectGuest();
         UiAssertions.disabled(games.joinButton(), "Join is disabled until the security code is entered");
         games.enterSecurityCode("1234");
@@ -268,7 +288,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "secondaryUser", description = "Smoke - 20: Вход в защищённую комнату с некорректным кодом")
     public void rejectIncorrectProtectedRoomCode(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         JoinTheGamePage games = login().login(user).chooseTeamGame().selectGuest();
         UiAssertions.disabled(games.joinButton(), "Join is disabled until the security code is entered");
         games.enterSecurityCode("0000");
@@ -278,7 +299,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 21: Создание одиночной ROLE комнаты")
     public void createSoloRoleRoom(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGameSoloPage soloGame = login().login(user).chooseSoloGame();
         soloGame.selectGameType("ROLE");
         EditingRoomPage room = soloGame.createGame();
@@ -289,7 +311,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 22: Создание одиночной QUEST комнаты")
     public void createSoloQuestRoom(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGameSoloPage soloGame = login().login(user).chooseSoloGame();
         soloGame.selectGameType("QUEST");
         EditingRoomPage room = soloGame.createGame();
@@ -300,7 +323,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 23: Открытие страницы «Личный кабинет»")
     public void openPersonalAccount(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         game.openNavigationMenu();
         UiAssertions.visible(game.dashboardMenuItem(), "the Dashboard item is displayed in the navigation menu");
@@ -310,7 +334,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 24: Открытие модального окна «Личная реферальная ссылка»")
     public void openPersonalReferralLinkModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         game.openNavigationMenu();
         PersonalReferralLinkModal referralLink = game.openPersonalReferralLink();
@@ -321,7 +346,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 25: Закрытие модального окна «Личная реферальная ссылка»")
     public void closePersonalReferralLinkModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         game.openNavigationMenu();
         PersonalReferralLinkModal referralLink = game.openPersonalReferralLink();
@@ -331,7 +357,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 26: Открытие модального окна «Опросники»")
     public void openQuestionnairesModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         game.openNavigationMenu();
         QuestionnairesModal questionnaires = game.openQuestionnaires();
@@ -342,7 +369,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 27: Закрытие модального окна «Опросники»")
     public void closeQuestionnairesModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         game.openNavigationMenu();
         QuestionnairesModal questionnaires = game.openQuestionnaires();
@@ -352,7 +380,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 28: Открытие модального окна «Тарифы»")
     public void openPlansModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         game.openNavigationMenu();
         PlansModal plans = game.openPlans();
@@ -363,7 +392,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 29: Закрытие модального окна «Тарифы»")
     public void closePlansModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         game.openNavigationMenu();
         PlansModal plans = game.openPlans();
@@ -373,7 +403,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 30: Открытие модального окна «Успеваемость»")
     public void openProgressModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         game.openNavigationMenu();
         ProgressModal progress = game.openProgress();
@@ -384,7 +415,8 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 31: Закрытие модального окна «Успеваемость»")
     public void closeProgressModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         ChooseGameTypePage game = login().login(user);
         game.openNavigationMenu();
         ProgressModal progress = game.openProgress();
@@ -394,47 +426,118 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 32: Отображение ожидания хода в одиночной игре")
     public void showWaitingForTurnInSoloGame(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGameSoloPage soloGame = login().login(user).chooseSoloGame();
         soloGame.selectGameType("QUEST");
         EditingRoomPage editingRoom = soloGame.createGame();
-        editingRoom.selectQuest("Stress and adaptation");
+        editingRoom.selectQuest("Nervous system and emotions");
         editingRoom.enterPlayerName("Player One");
-        WaitingForPlayersPage preparingForGame = editingRoom.saveEdits();
-        GameBoardPage gameBoard = preparingForGame.startTheGame();
+        editingRoom.selectDifficultyLevelOne();
+        WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
+        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
+        GameBoardPage gameBoard = waitingForPlayers.startTheGame();
         UiAssertions.visible(gameBoard.waitingForTurn(), "the Waiting for your turn block is displayed");
         UiAssertions.enabled(gameBoard.makeAMoveButton(), "Make a move is enabled for the current player");
+        gameBoard.openQuitGame().confirm();
     }
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 33: Открытие модального окна Описание цели на экране игры")
     public void openGoalDescriptionModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGameSoloPage soloGame = login().login(user).chooseSoloGame();
         soloGame.selectGameType("QUEST");
         EditingRoomPage editingRoom = soloGame.createGame();
-        editingRoom.selectQuest("Stress and adaptation");
+        editingRoom.selectQuest("Nervous system and emotions");
         editingRoom.enterPlayerName("Player One");
-        WaitingForPlayersPage preparingForGame = editingRoom.saveEdits();
-        GameBoardPage gameBoard = preparingForGame.startTheGame();
+        editingRoom.selectDifficultyLevelOne();
+        WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
+        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
+        GameBoardPage gameBoard = waitingForPlayers.startTheGame();
         GoalDescriptionModal goalDescription = gameBoard.openGoalDescription();
         UiAssertions.text(goalDescription.title(), "Goal description", "the Goal description modal title is displayed");
         UiAssertions.visible(goalDescription.description(), "the goal description text is displayed");
         UiAssertions.visible(goalDescription.gotItButton(), "the Got it button is displayed");
+        goalDescription.close().openQuitGame().confirm();
     }
 
     @Test(groups = "smoke", dataProvider = "secondaryUser", description = "Smoke - 34: Закрытие модального окна Описание цели на экране игры")
     public void closeGoalDescriptionModal(Credentials user) {
-        openLogin("EN");
+        login().open();
+        login().selectLanguage("EN");
         CreateNewGameSoloPage soloGame = login().login(user).chooseSoloGame();
         soloGame.selectGameType("QUEST");
         EditingRoomPage editingRoom = soloGame.createGame();
-        editingRoom.selectQuest("Stress and adaptation");
+        editingRoom.selectQuest("Nervous system and emotions");
         editingRoom.enterPlayerName("Player Two");
-        WaitingForPlayersPage preparingForGame = editingRoom.saveEdits();
-        GameBoardPage gameBoard = preparingForGame.startTheGame();
+        editingRoom.selectDifficultyLevelOne();
+        WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
+        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
+        GameBoardPage gameBoard = waitingForPlayers.startTheGame();
         GoalDescriptionModal goalDescription = gameBoard.openGoalDescription();
         GameBoardPage gameAfterClosingModal = goalDescription.close();
         UiAssertions.visible(gameAfterClosingModal.waitingForTurn(), "the game board is displayed after closing the modal");
         UiAssertions.enabled(gameAfterClosingModal.makeAMoveButton(), "Make a move remains enabled after closing the modal");
+        gameAfterClosingModal.openQuitGame().confirm();
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 35: Открытие модального окна Выйти из игры на экране игры")
+    public void openQuitGameModal(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        CreateNewGameSoloPage soloGame = login().login(user).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage editingRoom = soloGame.createGame();
+        editingRoom.selectQuest("Nervous system and emotions");
+        editingRoom.enterPlayerName("Player One");
+        editingRoom.selectDifficultyLevelOne();
+        WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
+        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
+        GameBoardPage gameBoard = waitingForPlayers.startTheGame();
+        QuitGameModal quitGame = gameBoard.openQuitGame();
+        UiAssertions.text(quitGame.title(), "Quit Game", "the Quit Game modal title is displayed");
+        UiAssertions.visible(quitGame.confirmation(), "the quit-game confirmation is displayed");
+        UiAssertions.visible(quitGame.yesButton(), "the Yes button is displayed");
+        quitGame.confirm();
+    }
+
+    @Test(groups = "smoke", dataProvider = "secondaryUser", description = "Smoke - 36: Закрытие модального окна Выйти из игры на экране игры")
+    public void closeQuitGameModal(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        CreateNewGameSoloPage soloGame = login().login(user).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage editingRoom = soloGame.createGame();
+        editingRoom.selectQuest("Nervous system and emotions");
+        editingRoom.enterPlayerName("Player Two");
+        editingRoom.selectDifficultyLevelOne();
+        WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
+        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
+        GameBoardPage gameBoard = waitingForPlayers.startTheGame();
+        QuitGameModal quitGame = gameBoard.openQuitGame();
+        GameBoardPage gameAfterDeclining = quitGame.decline();
+        UiAssertions.visible(gameAfterDeclining.waitingForTurn(), "the game board is displayed after declining to quit");
+        UiAssertions.enabled(gameAfterDeclining.makeAMoveButton(), "Make a move remains enabled after declining to quit");
+        gameAfterDeclining.openQuitGame().confirm();
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 37: Успешный выход из игры")
+    public void quitGame(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        CreateNewGameSoloPage soloGame = login().login(user).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage editingRoom = soloGame.createGame();
+        editingRoom.selectQuest("Nervous system and emotions");
+        editingRoom.enterPlayerName("Player One");
+        editingRoom.selectDifficultyLevelOne();
+        WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
+        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
+        GameBoardPage gameBoard = waitingForPlayers.startTheGame();
+        QuitGameModal quitGame = gameBoard.openQuitGame();
+        ChooseGameTypePage gameTypes = quitGame.confirm();
+        UiAssertions.text(gameTypes.heading(), "Choose a game type", "the game-type selection page opens after quitting the game");
+    }
+
 }

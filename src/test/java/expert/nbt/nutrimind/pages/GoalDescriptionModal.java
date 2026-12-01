@@ -7,8 +7,11 @@ import expert.nbt.nutrimind.config.TestConfig;
 
 @SuppressWarnings("resource")
 public final class GoalDescriptionModal extends BasePage {
-    public GoalDescriptionModal(Page page, TestConfig routes) {
+    private final Runnable privacy;
+
+    public GoalDescriptionModal(Page page, TestConfig routes, Runnable privacy) {
         super(page, routes);
+        this.privacy = privacy;
     }
 
     private Locator dialog() {
@@ -32,7 +35,7 @@ public final class GoalDescriptionModal extends BasePage {
 
     public GameBoardPage close() {
         gotItButton().click();
-        return ready(new GameBoardPage(page(), routes()));
+        return ready(new GameBoardPage(page(), routes(), privacy));
     }
 
     @Override protected void waitForPageContent() {

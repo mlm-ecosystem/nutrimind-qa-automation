@@ -68,8 +68,4 @@ public abstract class BaseTest {
             }
         }
     }
-    protected void openLogin(String language) {
-        login().open();
-        login().selectLanguage(language);
-    }
 }
