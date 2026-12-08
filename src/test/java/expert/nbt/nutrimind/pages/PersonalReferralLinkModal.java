@@ -32,9 +32,19 @@ public final class PersonalReferralLinkModal extends BasePage {
                 new Locator.GetByRoleOptions().setName("Close").setExact(true));
     }
 
+    public Locator dashboardButton() {
+        return dialog().getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName("Dashboard").setExact(true));
+    }
+
     public ChooseGameTypePage close() {
         closeButton().click();
         return ready(new ChooseGameTypePage(page(), routes(), privacy));
+    }
+
+    public DashboardPage openDashboard() {
+        dashboardButton().click();
+        return ready(new DashboardPage(page(), routes()));
     }
 
     @Override protected void waitForPageContent() {

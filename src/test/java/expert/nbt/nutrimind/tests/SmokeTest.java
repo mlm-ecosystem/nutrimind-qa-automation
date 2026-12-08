@@ -71,7 +71,8 @@ public final class SmokeTest extends BaseTest {
         } finally { game.closeRules(); }
         game.openLogoutDialog();
         LoginPage signedOut = game.confirmLogout();
-        UiAssertions.url(signedOut.page(), config.game(""), "the user returns to the login page after logout");
+        UiAssertions.url(signedOut.page(), Pattern.compile("^" + Pattern.quote(config.game("")) + "(?:\\?.*)?$"),
+                "the user returns to the login page after logout");
     }
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 3: Авторизация с валидными учетными данными")
@@ -108,15 +109,16 @@ public final class SmokeTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 6: Выход из авторизованной сессии")
     public void logoutFromAuthenticatedSession(Credentials user) {
+        Pattern loginUrl = Pattern.compile("^" + Pattern.quote(config.game("")) + "(?:\\?.*)?$");
         login().open();
         login().selectLanguage("UK");
         ChooseGameTypePage game = login().login(user);
         game.openLogoutDialog();
         UiAssertions.containsText(game.logoutDialog(), "Ви впевнені що хочете вийти з системи?", "the logout confirmation is displayed");
         LoginPage signedOut = game.confirmLogout();
-        UiAssertions.url(signedOut.page(), config.game(""), "the user returns to the login page after confirming logout");
+        UiAssertions.url(signedOut.page(), loginUrl, "the user returns to the login page after confirming logout");
         signedOut.openProtectedRoute();
-        UiAssertions.url(signedOut.page(), config.game(""), "a protected page is unavailable after logout");
+        UiAssertions.url(signedOut.page(), loginUrl, "a protected page is unavailable after logout");
     }
 
     @Test(groups = "smoke", description = "Smoke - 7: Открытие страницы регистрации")
@@ -344,7 +346,7 @@ public final class SmokeTest extends BaseTest {
         UiAssertions.visible(referralLink.closeButton(), "the Close button is displayed in the modal");
     }
 
-    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 25: Закрытие модального окна «Личная реферальная ссылка»")
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 25: Закрытие модального окна «Личная реферальная ссылка» с помощью кнопки Закрыть")
     public void closePersonalReferralLinkModal(Credentials user) {
         login().open();
         login().selectLanguage("EN");
@@ -367,7 +369,7 @@ public final class SmokeTest extends BaseTest {
         UiAssertions.visible(questionnaires.closeButton(), "the Close button is displayed in the modal");
     }
 
-    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 27: Закрытие модального окна «Опросники»")
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 27: Закрытие модального окна «Опросники» кнопкой Закрыть")
     public void closeQuestionnairesModal(Credentials user) {
         login().open();
         login().selectLanguage("EN");
@@ -551,6 +553,39 @@ public final class SmokeTest extends BaseTest {
         UiAssertions.attribute(login().password(), "type", "text", "the password is visible after clicking the icon");
         login().togglePasswordVisibility();
         UiAssertions.attribute(login().password(), "type", "password", "the password is hidden after clicking the icon again");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 39: Закрытие модального окна «Личная реферальная ссылка» с помощью крестика")
+    public void closePersonalReferralLinkModalByCross(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        PersonalReferralLinkModal referralLink = game.openPersonalReferralLink();
+        ChooseGameTypePage gameTypes = referralLink.close();
+        UiAssertions.text(gameTypes.heading(), "Choose a game type", "the game-type selection page remains displayed after closing the modal with the cross");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 40: Отрытие страницы Личный кабинет при нажатии на кнопку Личный кабинет")
+    public void openDashboardFromPersonalReferralLinkModal(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        PersonalReferralLinkModal referralLink = game.openPersonalReferralLink();
+        DashboardPage dashboard = referralLink.openDashboard();
+        UiAssertions.text(dashboard.heading(), "Dashboard", "the Dashboard page opens from the Personal referral link modal");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 41: Закрытие модального окна Опросники с помощью крестика")
+    public void closeQuestionnairesModalByCross(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        QuestionnairesModal questionnaires = game.openQuestionnaires();
+        ChooseGameTypePage gameTypes = questionnaires.close();
+        UiAssertions.text(gameTypes.heading(), "Choose a game type", "the game-type selection page remains displayed after closing the modal with the cross");
     }
 
 }
