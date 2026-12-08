@@ -24,6 +24,10 @@ public final class LoginPage extends BasePage {
     public Locator password() {
         return page().getByLabel(text("Пароль", "Пароль", "Password"), new Page.GetByLabelOptions().setExact(true));
     }
+    public Locator passwordVisibilityButton() {
+        return page().getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
+                .setName(Pattern.compile("^(?:Show|Hide) password$", Pattern.CASE_INSENSITIVE)));
+    }
     public Locator submitButton() { return button(text("Увійти", "Войти", "Enter")); }
     public Locator title() { return page().getByText(Pattern.compile("^Nutri\\s*Mind$")); }
     public Locator subtitle() {
@@ -66,6 +70,11 @@ public final class LoginPage extends BasePage {
     public void submitCredentials(Credentials credentials) {
         privacy.run();
         email().fill(credentials.username()); password().fill(credentials.password()); submitButton().click();
+    }
+    public void togglePasswordVisibility() {
+        String typeBeforeClick = password().getAttribute("type");
+        passwordVisibilityButton().click();
+        page().waitForCondition(() -> !typeBeforeClick.equals(password().getAttribute("type")));
     }
     public ChooseGameTypePage login(Credentials credentials) {
         submitCredentials(credentials);

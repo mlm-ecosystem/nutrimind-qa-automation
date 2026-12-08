@@ -540,4 +540,17 @@ public final class SmokeTest extends BaseTest {
         UiAssertions.text(gameTypes.heading(), "Choose a game type", "the game-type selection page opens after quitting the game");
     }
 
+    @Test(groups = "smoke", description = "Smoke - 38: Функциональность иконки показать/скрыть пароль")
+    public void togglePasswordVisibility() {
+        String password = "Password1!";
+        login().open();
+        login().selectLanguage("EN");
+        login().password().fill(password);
+        UiAssertions.attribute(login().password(), "type", "password", "the password is initially hidden");
+        login().togglePasswordVisibility();
+        UiAssertions.attribute(login().password(), "type", "text", "the password is visible after clicking the icon");
+        login().togglePasswordVisibility();
+        UiAssertions.attribute(login().password(), "type", "password", "the password is hidden after clicking the icon again");
+    }
+
 }
