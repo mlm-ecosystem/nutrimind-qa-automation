@@ -42,6 +42,10 @@ public final class EditingRoomPage extends BasePage {
                 .filter(new Locator.FilterOptions().setVisible(true));
     }
 
+    private Locator selectedQuest(String name) {
+        return quest(name).and(page().locator(".item-rq.selected"));
+    }
+
     private Locator difficultyLevelOptions() {
         return page().locator("app-tmp-wt-player-info .gender-select").last()
                 .locator(".item-gender")
@@ -66,10 +70,12 @@ public final class EditingRoomPage extends BasePage {
 
     public void selectQuest(String name) {
         waitUntilReady();
-        page().waitForResponse(response -> response.request().method().equals("GET")
-                        && response.url().matches(".*/quests/\\d+$")
-                        && response.status() == 200,
-                () -> quest(name).click());
+        if (!selectedQuest(name).isVisible()) {
+            page().waitForResponse(response -> response.request().method().equals("GET")
+                            && response.url().matches(".*/quests/\\d+$")
+                            && response.status() == 200,
+                    () -> quest(name).click());
+        }
         page().waitForTimeout(1_000);
         waitUntilReady();
     }

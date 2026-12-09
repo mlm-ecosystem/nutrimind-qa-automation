@@ -15,22 +15,22 @@ import expert.nbt.nutrimind.pages.JoinTheGamePage;
 import expert.nbt.nutrimind.pages.DashboardPage;
 import expert.nbt.nutrimind.pages.PersonalReferralLinkModal;
 import expert.nbt.nutrimind.pages.QuestionnairesModal;
+import expert.nbt.nutrimind.pages.QuestionnairePage;
 import expert.nbt.nutrimind.pages.PlansModal;
 import expert.nbt.nutrimind.pages.ProgressModal;
 import expert.nbt.nutrimind.pages.GameBoardPage;
 import expert.nbt.nutrimind.pages.GoalDescriptionModal;
 import expert.nbt.nutrimind.pages.QuitGameModal;
 import expert.nbt.nutrimind.support.UiAssertions;
-import expert.nbt.nutrimind.support.GameStartApi;
 import io.qameta.allure.*;
 import java.nio.charset.StandardCharsets;
+import java.net.URI;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import static org.testng.Assert.*;
 
-@SuppressWarnings("resource")
 @Epic("NutriMind")
 @Feature("Smoke")
 @Severity(SeverityLevel.CRITICAL)
@@ -142,6 +142,7 @@ public final class SmokeTest extends BaseTest {
         UiAssertions.count(recovery.formControls(), 2, "the password-recovery form has two controls");
     }
 
+    //noinspection TestNGUndefinedGroups
     @Test(groups = {"smoke", "google"}, description = "Smoke - 9: Авторизация с помощью Google")
     public void loginWithGoogle() {
         ChooseGameTypePage game = login().openAuthenticatedGame();
@@ -437,7 +438,6 @@ public final class SmokeTest extends BaseTest {
         editingRoom.enterPlayerName("Player One");
         editingRoom.selectDifficultyLevelOne();
         WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
-        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
         GameBoardPage gameBoard = waitingForPlayers.startTheGame();
         UiAssertions.visible(gameBoard.waitingForTurn(), "the Waiting for your turn block is displayed");
         UiAssertions.enabled(gameBoard.makeAMoveButton(), "Make a move is enabled for the current player");
@@ -455,7 +455,6 @@ public final class SmokeTest extends BaseTest {
         editingRoom.enterPlayerName("Player One");
         editingRoom.selectDifficultyLevelOne();
         WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
-        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
         GameBoardPage gameBoard = waitingForPlayers.startTheGame();
         GoalDescriptionModal goalDescription = gameBoard.openGoalDescription();
         UiAssertions.text(goalDescription.title(), "Goal description", "the Goal description modal title is displayed");
@@ -475,7 +474,6 @@ public final class SmokeTest extends BaseTest {
         editingRoom.enterPlayerName("Player Two");
         editingRoom.selectDifficultyLevelOne();
         WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
-        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
         GameBoardPage gameBoard = waitingForPlayers.startTheGame();
         GoalDescriptionModal goalDescription = gameBoard.openGoalDescription();
         GameBoardPage gameAfterClosingModal = goalDescription.close();
@@ -495,7 +493,6 @@ public final class SmokeTest extends BaseTest {
         editingRoom.enterPlayerName("Player One");
         editingRoom.selectDifficultyLevelOne();
         WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
-        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
         GameBoardPage gameBoard = waitingForPlayers.startTheGame();
         QuitGameModal quitGame = gameBoard.openQuitGame();
         UiAssertions.text(quitGame.title(), "Quit Game", "the Quit Game modal title is displayed");
@@ -515,7 +512,6 @@ public final class SmokeTest extends BaseTest {
         editingRoom.enterPlayerName("Player Two");
         editingRoom.selectDifficultyLevelOne();
         WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
-        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
         GameBoardPage gameBoard = waitingForPlayers.startTheGame();
         QuitGameModal quitGame = gameBoard.openQuitGame();
         GameBoardPage gameAfterDeclining = quitGame.decline();
@@ -535,7 +531,6 @@ public final class SmokeTest extends BaseTest {
         editingRoom.enterPlayerName("Player One");
         editingRoom.selectDifficultyLevelOne();
         WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
-        new GameStartApi(login().page(), config).configureStarter(user, waitingForPlayers.roomUuid(), 117, 17);
         GameBoardPage gameBoard = waitingForPlayers.startTheGame();
         QuitGameModal quitGame = gameBoard.openQuitGame();
         ChooseGameTypePage gameTypes = quitGame.confirm();
@@ -586,6 +581,97 @@ public final class SmokeTest extends BaseTest {
         QuestionnairesModal questionnaires = game.openQuestionnaires();
         ChooseGameTypePage gameTypes = questionnaires.close();
         UiAssertions.text(gameTypes.heading(), "Choose a game type", "the game-type selection page remains displayed after closing the modal with the cross");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 42: Копирование и открытие ссылки опросника «О чём говорит твоё тело?»")
+    public void copyAndOpenFirstQuestionnaireLink(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        QuestionnairesModal questionnaires = game.openQuestionnaires();
+        String questionnaireUrl = questionnaires.copyFirstQuestionnaireLink();
+        assertTrue(URI.create(questionnaireUrl).isAbsolute(), "Expected: the copied questionnaire link is a valid absolute URL. Actual: " + questionnaireUrl + ".");
+        QuestionnairePage questionnaire = questionnaires.openCopiedQuestionnaire(questionnaireUrl);
+        assertFalse(questionnaire.title().isBlank(), "Expected: the copied questionnaire page loads. Actual: the page title is empty.");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 43: Копирование и открытие ссылки опросника «Куда исчезает твоя энергия?»")
+    public void copyAndOpenSecondQuestionnaireLink(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        QuestionnairesModal questionnaires = game.openQuestionnaires();
+        String questionnaireUrl = questionnaires.copySecondQuestionnaireLink();
+        assertTrue(URI.create(questionnaireUrl).isAbsolute(), "Expected: the copied questionnaire link is a valid absolute URL. Actual: " + questionnaireUrl + ".");
+        QuestionnairePage questionnaire = questionnaires.openCopiedQuestionnaire(questionnaireUrl);
+        assertFalse(questionnaire.title().isBlank(), "Expected: the copied questionnaire page loads. Actual: the page title is empty.");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 44: Копирование и открытие ссылки опросника «Почему вы просыпаетесь уже с чувством усталости?»")
+    public void copyAndOpenThirdQuestionnaireLink(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        QuestionnairesModal questionnaires = game.openQuestionnaires();
+        String questionnaireUrl = questionnaires.copyThirdQuestionnaireLink();
+        assertTrue(URI.create(questionnaireUrl).isAbsolute(), "Expected: the copied questionnaire link is a valid absolute URL. Actual: " + questionnaireUrl + ".");
+        QuestionnairePage questionnaire = questionnaires.openCopiedQuestionnaire(questionnaireUrl);
+        assertFalse(questionnaire.title().isBlank(), "Expected: the questionnaire page loads. Actual: the page title is empty.");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 45: Копирование и открытие ссылки опросника «Почему вес растёт, даже если вы едите немного?»")
+    public void copyAndOpenFourthQuestionnaireLink(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        QuestionnairesModal questionnaires = game.openQuestionnaires();
+        String questionnaireUrl = questionnaires.copyFourthQuestionnaireLink();
+        assertTrue(URI.create(questionnaireUrl).isAbsolute(), "Expected: the copied questionnaire link is a valid absolute URL. Actual: " + questionnaireUrl + ".");
+        QuestionnairePage questionnaire = questionnaires.openCopiedQuestionnaire(questionnaireUrl);
+        assertFalse(questionnaire.title().isBlank(), "Expected: the questionnaire page loads. Actual: the page title is empty.");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 46: Копирование и открытие ссылки опросника «Почему к вечеру живот становится больше, хотя вы не переедаете?»")
+    public void copyAndOpenFifthQuestionnaireLink(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        QuestionnairesModal questionnaires = game.openQuestionnaires();
+        String questionnaireUrl = questionnaires.copyFifthQuestionnaireLink();
+        assertTrue(URI.create(questionnaireUrl).isAbsolute(), "Expected: the copied questionnaire link is a valid absolute URL. Actual: " + questionnaireUrl + ".");
+        QuestionnairePage questionnaire = questionnaires.openCopiedQuestionnaire(questionnaireUrl);
+        assertFalse(questionnaire.title().isBlank(), "Expected: the questionnaire page loads. Actual: the page title is empty.");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 47: Копирование и открытие ссылки опросника «Почему вы стали забывать простые вещи?»")
+    public void copyAndOpenSixthQuestionnaireLink(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        QuestionnairesModal questionnaires = game.openQuestionnaires();
+        String questionnaireUrl = questionnaires.copySixthQuestionnaireLink();
+        assertTrue(URI.create(questionnaireUrl).isAbsolute(), "Expected: the copied questionnaire link is a valid absolute URL. Actual: " + questionnaireUrl + ".");
+        QuestionnairePage questionnaire = questionnaires.openCopiedQuestionnaire(questionnaireUrl);
+        assertFalse(questionnaire.title().isBlank(), "Expected: the questionnaire page loads. Actual: the page title is empty.");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 48: Копирование и открытие ссылки опросника «Почему лицо выглядит уставшим даже после отдыха?»")
+    public void copyAndOpenSeventhQuestionnaireLink(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        QuestionnairesModal questionnaires = game.openQuestionnaires();
+        String questionnaireUrl = questionnaires.copySeventhQuestionnaireLink();
+        assertTrue(URI.create(questionnaireUrl).isAbsolute(), "Expected: the copied questionnaire link is a valid absolute URL. Actual: " + questionnaireUrl + ".");
+        QuestionnairePage questionnaire = questionnaires.openCopiedQuestionnaire(questionnaireUrl);
+        assertFalse(questionnaire.title().isBlank(), "Expected: the questionnaire page loads. Actual: the page title is empty.");
     }
 
 }

@@ -4,7 +4,6 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import expert.nbt.nutrimind.config.TestConfig;
-import java.net.URI;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("resource")
@@ -40,10 +39,6 @@ public final class WaitingForPlayersPage extends BasePage {
     public Locator startTheGameButton() {
         return page().getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Start the game").setExact(true));
-    }
-
-    public String roomUuid() {
-        return URI.create(page().url()).getPath().replaceFirst(".*/", "");
     }
 
     public GameBoardPage startTheGame() {
