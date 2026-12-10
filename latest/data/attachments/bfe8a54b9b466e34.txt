@@ -1,3 +1,0 @@
-[PLAYER SAVE] PUT https://api.nutrimind.game.nbt.expert/v1/en/rooms/b7e6dece-f417-11f1-a48b-7cc2554f518a/players/6293 | body={"player_id":6293,"name":"Player One","gender_name":"Male","gender_icon":"man","gender_id":1,"is_starter":true,"is_ready":true,"is_newbie":false,"rq_id":117,"card_kit_id":17,"position":null,"dice_sum":null,"dice_value":null,"last_activity":null,"created":1796851818,"role_icon":"neurology","quest_list":[117]}
-[REQUEST] POST https://api.nutrimind.game.nbt.expert/v1/en/rooms/b7e6dece-f417-11f1-a48b-7cc2554f518a/game-start | body={"starting_level":1}
-[HTTP 200] POST https://api.nutrimind.game.nbt.expert/v1/en/rooms/b7e6dece-f417-11f1-a48b-7cc2554f518a/game-start
