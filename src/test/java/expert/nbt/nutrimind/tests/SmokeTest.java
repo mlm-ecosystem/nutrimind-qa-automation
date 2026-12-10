@@ -16,6 +16,7 @@ import expert.nbt.nutrimind.pages.DashboardPage;
 import expert.nbt.nutrimind.pages.PersonalReferralLinkModal;
 import expert.nbt.nutrimind.pages.QuestionnairesModal;
 import expert.nbt.nutrimind.pages.QuestionnairePage;
+import expert.nbt.nutrimind.pages.ReferralLinkPage;
 import expert.nbt.nutrimind.pages.PlansModal;
 import expert.nbt.nutrimind.pages.ProgressModal;
 import expert.nbt.nutrimind.pages.GameBoardPage;
@@ -672,6 +673,45 @@ public final class SmokeTest extends BaseTest {
         assertTrue(URI.create(questionnaireUrl).isAbsolute(), "Expected: the copied questionnaire link is a valid absolute URL. Actual: " + questionnaireUrl + ".");
         QuestionnairePage questionnaire = questionnaires.openCopiedQuestionnaire(questionnaireUrl);
         assertFalse(questionnaire.title().isBlank(), "Expected: the questionnaire page loads. Actual: the page title is empty.");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 49: Копирование и открытие внутренней реферальной ссылки")
+    public void copyAndOpenInternalReferralLink(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        PersonalReferralLinkModal referralLink = game.openPersonalReferralLink();
+        String referralUrl = referralLink.copyInternalReferralLink();
+        assertTrue(URI.create(referralUrl).isAbsolute(), "Expected: the copied internal referral link is a valid absolute URL. Actual: " + referralUrl + ".");
+        ReferralLinkPage referralPage = referralLink.openCopiedInternalReferralLink(referralUrl);
+        assertTrue(referralPage.hasReferralIdentifier(), "Expected: the referral identifier is retained in the opened URL or browser storage. Actual: it is absent.");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 50: Копирование и открытие реферальной ссылки на опросники")
+    public void copyAndOpenQuestionnaireReferralLink(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        PersonalReferralLinkModal referralLink = game.openPersonalReferralLink();
+        String referralUrl = referralLink.copyQuestionnaireReferralLink();
+        assertTrue(URI.create(referralUrl).isAbsolute(), "Expected: the copied questionnaire referral link is a valid absolute URL. Actual: " + referralUrl + ".");
+        ReferralLinkPage referralPage = referralLink.openCopiedQuestionnaireReferralLink(referralUrl);
+        assertTrue(referralPage.isQuestionnairesPage(), "Expected: the copied referral URL opens the questionnaires page. Actual URL: " + referralPage.page().url() + ".");
+        assertTrue(referralPage.hasReferralIdentifier(), "Expected: the referral identifier is retained in the opened URL or browser storage. Actual: it is absent.");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 51: Переход к списку опросников из раздела «Личная реферальная ссылка»")
+    public void openQuestionnairesFromPersonalReferralLink(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        PersonalReferralLinkModal referralLink = game.openPersonalReferralLink();
+        QuestionnairesModal questionnaires = referralLink.openQuestionnaires();
+        UiAssertions.text(questionnaires.title(), "List of Questionnaires", "the list of questionnaires opens from the Personal referral link modal");
+        UiAssertions.visible(questionnaires.copyButton(), "the available questionnaires are displayed");
     }
 
 }

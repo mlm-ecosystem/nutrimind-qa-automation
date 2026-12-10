@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import expert.nbt.nutrimind.config.TestConfig;
+import java.util.List;
 
 @SuppressWarnings("resource")
 public final class PersonalReferralLinkModal extends BasePage {
@@ -37,6 +38,40 @@ public final class PersonalReferralLinkModal extends BasePage {
                 new Locator.GetByRoleOptions().setName("Dashboard").setExact(true));
     }
 
+    public Locator questionnairesButton() {
+        return dialog().locator(".block-inquiries .icon-arrow > svg");
+    }
+
+    public String copyInternalReferralLink() {
+        return copyReferralLink(0);
+    }
+
+    public String copyQuestionnaireReferralLink() {
+        return copyReferralLink(1);
+    }
+
+    private String copyReferralLink(int position) {
+        page().context().grantPermissions(List.of("clipboard-read", "clipboard-write"));
+        dialog().getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName("Clear").setExact(true)).nth(position).click();
+        page().waitForCondition(() -> !clipboardText().isBlank());
+        return clipboardText();
+    }
+
+    public ReferralLinkPage openCopiedInternalReferralLink(String referralUrl) {
+        return openCopiedReferralLink(referralUrl);
+    }
+
+    public ReferralLinkPage openCopiedQuestionnaireReferralLink(String referralUrl) {
+        return openCopiedReferralLink(referralUrl);
+    }
+
+    private ReferralLinkPage openCopiedReferralLink(String referralUrl) {
+        Page referralPage = page().context().newPage();
+        referralPage.navigate(referralUrl);
+        return new ReferralLinkPage(referralPage, routes());
+    }
+
     public ChooseGameTypePage close() {
         closeButton().click();
         return ready(new ChooseGameTypePage(page(), routes(), privacy));
@@ -45,6 +80,15 @@ public final class PersonalReferralLinkModal extends BasePage {
     public DashboardPage openDashboard() {
         dashboardButton().click();
         return ready(new DashboardPage(page(), routes()));
+    }
+
+    public QuestionnairesModal openQuestionnaires() {
+        questionnairesButton().click();
+        return ready(new QuestionnairesModal(page(), routes(), privacy));
+    }
+
+    private String clipboardText() {
+        return (String) page().evaluate("() => navigator.clipboard.readText()");
     }
 
     @Override protected void waitForPageContent() {
