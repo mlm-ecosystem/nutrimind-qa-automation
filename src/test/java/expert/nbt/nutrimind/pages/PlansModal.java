@@ -23,7 +23,6 @@ public final class PlansModal extends BasePage {
     }
 
     public Locator cards() {
-        // Plan cards do not expose a semantic role in the application.
         return dialog().locator(".tariffs-info");
     }
 
@@ -32,12 +31,34 @@ public final class PlansModal extends BasePage {
                 new Locator.GetByRoleOptions().setName("Choose").setExact(true));
     }
 
+    public Locator planTitle(String planName) {
+        return planCard(planName).getByText(planName, new Locator.GetByTextOptions().setExact(true));
+    }
+
+    public Locator playerManagementFeature(String planName) {
+        return planCard(planName).getByText("Player management", new Locator.GetByTextOptions().setExact(true));
+    }
+
+    public void scrollPlanToPlayerManagement(String planName) {
+        planCard(planName).hover();
+        playerManagementFeature(planName).scrollIntoViewIfNeeded();
+    }
+
+    private Locator planCard(String planName) {
+        return cards().filter(new Locator.FilterOptions().setHasText(planName));
+    }
+
     public Locator closeButton() {
         return dialog().getByRole(AriaRole.BUTTON,
                 new Locator.GetByRoleOptions().setName("Close").setExact(true));
     }
 
     public ChooseGameTypePage close() {
+        closeButton().click();
+        return ready(new ChooseGameTypePage(page(), routes(), privacy));
+    }
+
+    public ChooseGameTypePage closeByCross() {
         closeButton().click();
         return ready(new ChooseGameTypePage(page(), routes(), privacy));
     }

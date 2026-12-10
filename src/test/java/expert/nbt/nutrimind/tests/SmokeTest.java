@@ -394,7 +394,7 @@ public final class SmokeTest extends BaseTest {
         UiAssertions.count(plans.chooseButtons(), 4, "each plan card has a Choose button");
     }
 
-    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 29: Закрытие модального окна «Тарифы»")
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 29: Закрытие модального окна «Тарифы» кнопкой Закрыть")
     public void closePlansModal(Credentials user) {
         login().open();
         login().selectLanguage("EN");
@@ -712,6 +712,65 @@ public final class SmokeTest extends BaseTest {
         QuestionnairesModal questionnaires = referralLink.openQuestionnaires();
         UiAssertions.text(questionnaires.title(), "List of Questionnaires", "the list of questionnaires opens from the Personal referral link modal");
         UiAssertions.visible(questionnaires.copyButton(), "the available questionnaires are displayed");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 52: Закрытие модального окна «Тарифы» иконкой крестик")
+    public void closePlansModalByCross(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        PlansModal plans = game.openPlans();
+        ChooseGameTypePage gameTypes = plans.closeByCross();
+        UiAssertions.text(gameTypes.heading(), "Choose a game type", "the game-type selection page remains displayed after closing Plans with the cross");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 53: Прокрутка списка возможностей тарифа Free до пункта «Управление игроками»")
+    public void scrollFreePlanToPlayerManagement(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        PlansModal plans = game.openPlans();
+        UiAssertions.visible(plans.planTitle("Free"), "the Free plan is displayed");
+        plans.scrollPlanToPlayerManagement("Free");
+        UiAssertions.text(plans.playerManagementFeature("Free"), "Player management", "the Player management feature is fully visible after scrolling the Free plan");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 54: Прокрутка списка возможностей тарифа Starter до пункта «Управление игроками»")
+    public void scrollStarterPlanToPlayerManagement(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        PlansModal plans = game.openPlans();
+        UiAssertions.visible(plans.planTitle("Starter"), "the Starter plan is displayed");
+        plans.scrollPlanToPlayerManagement("Starter");
+        UiAssertions.text(plans.playerManagementFeature("Starter"), "Player management", "the Player management feature is fully visible after scrolling the Starter plan");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 55: Прокрутка списка возможностей тарифа Business до пункта «Управление игроками»")
+    public void scrollBusinessPlanToPlayerManagement(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        PlansModal plans = game.openPlans();
+        UiAssertions.visible(plans.planTitle("Business"), "the Business plan is displayed");
+        plans.scrollPlanToPlayerManagement("Business");
+        UiAssertions.text(plans.playerManagementFeature("Business"), "Player management", "the Player management feature is fully visible after scrolling the Business plan");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 56: Прокрутка списка возможностей тарифа Ultimate до пункта «Управление игроками»")
+    public void scrollUltimatePlanToPlayerManagement(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        PlansModal plans = game.openPlans();
+        UiAssertions.visible(plans.planTitle("Ultimate"), "the Ultimate plan is displayed");
+        plans.scrollPlanToPlayerManagement("Ultimate");
+        UiAssertions.text(plans.playerManagementFeature("Ultimate"), "Player management", "the Player management feature is fully visible after scrolling the Ultimate plan");
     }
 
 }
