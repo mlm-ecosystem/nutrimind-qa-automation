@@ -1,1 +1,1 @@
-{"reportName":"NutriMind #31.1","testRuns":[],"statistic":{"failed":1,"broken":3,"skipped":0,"passed":52,"unknown":0,"total":56},"time":{"start":1796944373707,"stop":1796945152200,"duration":778493,"minDuration":2783,"maxDuration":85502,"sumDuration":887177}}
+{"reportName":"NutriMind #32.1","testRuns":[],"statistic":{"failed":1,"broken":2,"skipped":0,"passed":54,"unknown":0,"total":57},"time":{"start":1797028317526,"stop":1797029005384,"duration":687858,"minDuration":2222,"maxDuration":87446,"sumDuration":808346}}
