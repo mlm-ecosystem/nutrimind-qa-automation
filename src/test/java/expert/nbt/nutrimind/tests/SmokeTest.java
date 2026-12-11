@@ -773,4 +773,16 @@ public final class SmokeTest extends BaseTest {
         UiAssertions.text(plans.playerManagementFeature("Ultimate"), "Player management", "the Player management feature is fully visible after scrolling the Ultimate plan");
     }
 
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 57: Переход в раздел «Успешность» и продолжение работы")
+    public void openProgressAndContinue(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        game.openNavigationMenu();
+        ProgressModal progress = game.openProgress();
+        UiAssertions.text(progress.title(), "Progress", "the Progress information window is displayed");
+        ChooseGameTypePage gameTypes = progress.continueToGameTypes();
+        UiAssertions.text(gameTypes.heading(), "Choose a game type", "the Progress information window closes after continuing");
+    }
+
 }
