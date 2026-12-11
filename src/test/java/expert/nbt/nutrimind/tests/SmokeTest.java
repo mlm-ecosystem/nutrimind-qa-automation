@@ -145,7 +145,9 @@ public final class SmokeTest extends BaseTest {
         UiAssertions.count(recovery.formControls(), 2, "the password-recovery form has two controls");
     }
 
-    @Test(groups = "smoke", description = "Smoke - 9: Авторизация с помощью Google")
+    // BaseTest uses this marker group to restore the protected Google session.
+    //noinspection TestNGUndefinedGroups
+    @Test(groups = {"smoke", "google"}, description = "Smoke - 9: Авторизация с помощью Google")
     public void loginWithGoogle() {
         ChooseGameTypePage game = login().openAuthenticatedGame();
         UiAssertions.url(game.page(), Pattern.compile("^https?://[^/?#]+/step-one(?:\\?.*)?$"), "Google login opens the game-type selection page");
