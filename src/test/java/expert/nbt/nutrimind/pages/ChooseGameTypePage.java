@@ -129,6 +129,12 @@ public final class ChooseGameTypePage extends BasePage {
         return ready(new ProgressModal(page(), routes(), privacy));
     }
 
+    public MlmEcosystemWidget openMlmEcosystemWidget() {
+        MlmEcosystemWidget widget = new MlmEcosystemWidget(page(), routes());
+        widget.open();
+        return widget;
+    }
+
     private String currentLanguage() {
         return page().getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName(Pattern.compile("^(UK|EN)$", Pattern.CASE_INSENSITIVE)))

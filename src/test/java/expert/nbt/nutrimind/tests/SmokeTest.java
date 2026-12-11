@@ -22,6 +22,8 @@ import expert.nbt.nutrimind.pages.ProgressModal;
 import expert.nbt.nutrimind.pages.GameBoardPage;
 import expert.nbt.nutrimind.pages.GoalDescriptionModal;
 import expert.nbt.nutrimind.pages.QuitGameModal;
+import expert.nbt.nutrimind.pages.MlmEcosystemWidget;
+import expert.nbt.nutrimind.pages.MlmEcosystemLandingPage;
 import expert.nbt.nutrimind.support.UiAssertions;
 import io.qameta.allure.*;
 import java.nio.charset.StandardCharsets;
@@ -143,8 +145,7 @@ public final class SmokeTest extends BaseTest {
         UiAssertions.count(recovery.formControls(), 2, "the password-recovery form has two controls");
     }
 
-    //noinspection TestNGUndefinedGroups
-    @Test(groups = {"smoke", "google"}, description = "Smoke - 9: Авторизация с помощью Google")
+    @Test(groups = "smoke", description = "Smoke - 9: Авторизация с помощью Google")
     public void loginWithGoogle() {
         ChooseGameTypePage game = login().openAuthenticatedGame();
         UiAssertions.url(game.page(), Pattern.compile("^https?://[^/?#]+/step-one(?:\\?.*)?$"), "Google login opens the game-type selection page");
@@ -698,7 +699,7 @@ public final class SmokeTest extends BaseTest {
         String referralUrl = referralLink.copyQuestionnaireReferralLink();
         assertTrue(URI.create(referralUrl).isAbsolute(), "Expected: the copied questionnaire referral link is a valid absolute URL. Actual: " + referralUrl + ".");
         ReferralLinkPage referralPage = referralLink.openCopiedQuestionnaireReferralLink(referralUrl);
-        assertTrue(referralPage.isQuestionnairesPage(), "Expected: the copied referral URL opens the questionnaires page. Actual URL: " + referralPage.page().url() + ".");
+        assertTrue(referralPage.isQuestionnairesPage(), "Expected: the copied referral URL opens the questionnaires page. Actual URL: " + referralPage.currentUrl() + ".");
         assertTrue(referralPage.hasReferralIdentifier(), "Expected: the referral identifier is retained in the opened URL or browser storage. Actual: it is absent.");
     }
 
@@ -783,6 +784,39 @@ public final class SmokeTest extends BaseTest {
         UiAssertions.text(progress.title(), "Progress", "the Progress information window is displayed");
         ChooseGameTypePage gameTypes = progress.continueToGameTypes();
         UiAssertions.text(gameTypes.heading(), "Choose a game type", "the Progress information window closes after continuing");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 58: Открытие информационного виджета MLM-экосистемы")
+    public void openMlmEcosystemWidget(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        MlmEcosystemWidget widget = game.openMlmEcosystemWidget();
+        UiAssertions.containsText(widget.information(), "registration", "the MLM ecosystem information widget contains registration information");
+        UiAssertions.visible(widget.externalLink(), "the external ecosystem link is displayed in the widget");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 59: Закрытие информационного виджета MLM-экосистемы")
+    public void closeMlmEcosystemWidget(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        MlmEcosystemWidget widget = game.openMlmEcosystemWidget();
+        widget.close();
+        assertFalse(widget.information().isVisible(), "Expected: the MLM ecosystem information widget is closed. Actual: it remains visible.");
+        UiAssertions.visible(widget.openButton(), "the green button to reopen the MLM ecosystem widget remains available");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 60: Переход по ссылке «MLM ecosystem» из информационного виджета")
+    public void openMlmEcosystemFromWidget(Credentials user) {
+        login().open();
+        login().selectLanguage("EN");
+        ChooseGameTypePage game = login().login(user);
+        MlmEcosystemWidget widget = game.openMlmEcosystemWidget();
+        MlmEcosystemLandingPage landing = widget.openMlmEcosystem();
+        assertTrue(Pattern.compile("^https://nutrimind\\.game\\.nbt\\.expert/(?:en/main\\.html)?(?:\\?.*)?$").matcher(landing.currentUrl()).matches(),
+                "Expected: the MLM ecosystem link opens the NutriMind landing page in a new tab. Actual URL: " + landing.currentUrl() + ".");
+        UiAssertions.visible(landing.documentBody(), "the NutriMind landing page loads in the new tab");
     }
 
 }
