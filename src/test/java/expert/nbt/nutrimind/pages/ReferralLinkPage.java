@@ -21,6 +21,10 @@ public final class ReferralLinkPage extends BasePage {
         return URI.create(page().url()).getPath().toLowerCase().contains("questionnaire");
     }
 
+    public String currentUrl() {
+        return page().url();
+    }
+
     @Override protected void waitForPageContent() {
         // The link can open either the login page or an authenticated game page.
     }
