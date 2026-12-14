@@ -62,7 +62,7 @@ def public_results(source, target):
 
 def generate(source, report):
     executor = read_json(source / "executor.json", {})
-    command("mvn", "-B", "-Pallure-archive", "allure:report",
+    command("mvn", "-B", "-Pallure-archive", "io.qameta.allure:allure-maven:2.18.0:report",
             f"-Dallure.executor.url={executor['url']}",
             f"-Dallure.build.order={executor['buildOrder']}",
             f"-Dallure.build.name={executor['buildName']}",
