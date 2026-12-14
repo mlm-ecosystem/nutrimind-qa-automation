@@ -22,7 +22,8 @@ public final class ArtifactCollector {
         if (context == null) return;
         Path directory = root.resolve(testId);
         try {
-            if (devToolsNetwork != null && devToolsNetwork.contains("/game-start")) {
+            if (devToolsNetwork != null && !devToolsNetwork.isBlank()
+                    && (failed || devToolsNetwork.contains("/game-start"))) {
                 attachText(directory, "devtools-network", "DevTools network", devToolsNetwork);
             }
             if (failed) {
@@ -45,9 +46,11 @@ public final class ArtifactCollector {
             }
         } catch (RuntimeException e) { diagnosticFailure("page enumeration", e); }
         finally {
-            if (tracing) stopTrace(context, failed && !sensitive ? directory : null);
+            if (tracing) stopTrace(context, sensitive ? null : failed ? directory : null);
         }
-        if (failed && sensitive) log.info("Private session: masked screenshots are attached; trace is omitted");
+        if (failed && sensitive) {
+            log.info("Private session: trace omitted; redacted screenshots and diagnostics were collected");
+        }
     }
     private void attachText(Path directory, String fileName, String attachmentName, String content) {
         if (content == null || content.isBlank()) return;

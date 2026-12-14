@@ -12,9 +12,25 @@ import org.slf4j.LoggerFactory;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.setDefaultAssertionTimeout;
 
 public final class BrowserSession implements AutoCloseable {
+    private static final ThreadLocal<BrowserSession> CURRENT = new ThreadLocal<>();
     private static final Logger log = LoggerFactory.getLogger(BrowserSession.class);
     private final TestConfig config;
-    private Playwright playwright;
+    private record BrowserWorker(Playwright playwright, Browser browser) {
+        void shutdown() {
+            try { browser.close(); } finally { playwright.close(); }
+        }
+    }
+    private static final ThreadLocal<BrowserWorker> WORKER = new ThreadLocal<>();
+    private static final java.util.Set<BrowserWorker> workers = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    static { Runtime.getRuntime().addShutdownHook(new Thread(BrowserSession::closeWorkers)); }
+
+    public static synchronized void closeWorkers() {
+        for (BrowserWorker worker : workers) {
+            try { worker.shutdown(); }
+            catch (RuntimeException failure) { log.warn("Unable to close browser worker ({})", failure.getClass().getSimpleName()); }
+            finally { workers.remove(worker); }
+        }
+    }
     private Browser browser;
     private BrowserContext context;
     private boolean tracing;
@@ -28,34 +44,83 @@ public final class BrowserSession implements AutoCloseable {
     private static final Pattern SENSITIVE_VALUE = Pattern.compile(
             "(?i)(access_token|refresh_token|authorization|password|token)\\s*[=:]\\s*[^\\s,}\\\"]+");
 
-    public BrowserSession(TestConfig config, boolean restoreGoogleAuthentication) {
+    public BrowserSession(TestConfig config, boolean restoreGoogleAuthentication, SecretRedactor redactor) {
         this.config = config;
         this.restoreGoogleAuthentication = restoreGoogleAuthentication;
-        this.redactor = new SecretRedactor(config.users());
+        this.redactor = redactor;
     }
     public void start() {
-        log.info("Starting Chromium (headless={})", config.headless());
-        playwright = Playwright.create(new Playwright.CreateOptions().setEnv(Map.of("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")));
-        try { browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(config.headless())); }
-        catch (RuntimeException e) { playwright.close(); playwright = null; throw e; }
+        CURRENT.set(this);
+        BrowserWorker worker = WORKER.get();
+        if (worker == null || !workers.contains(worker) || !worker.browser().isConnected()) {
+            if (worker != null && workers.remove(worker)) worker.playwright().close();
+            Playwright playwright = Playwright.create(new Playwright.CreateOptions().setEnv(Map.of("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")));
+            try {
+                Browser launched = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(config.headless()));
+                worker = new BrowserWorker(playwright, launched);
+                workers.add(worker);
+                WORKER.set(worker);
+            } catch (RuntimeException failure) {
+                playwright.close();
+                throw failure;
+            }
+        }
+        browser = worker.browser();
         setDefaultAssertionTimeout(config.timeout());
     }
     // Ownership of this context and its pages remains with this session.
     @SuppressWarnings("resource")
     public Page newPage() {
-        sensitive = restoreGoogleAuthentication;
-        tracing = false;
         Browser.NewContextOptions options = new Browser.NewContextOptions().setLocale("uk-UA").setViewportSize(1440, 1000);
         if (restoreGoogleAuthentication) options.setStorageStatePath(config.googleStorageState());
-        context = browser.newContext(options);
+        BrowserContext newContext = browser.newContext(options);
+        initializeContext(newContext, restoreGoogleAuthentication);
+        if (restoreGoogleAuthentication) restoreSessionStorage(newContext, config.googleSessionStorage());
+        return createPage(newContext);
+    }
+
+    /** Creates an isolated context from a session held only in memory. */
+    @SuppressWarnings("resource")
+    public Page newPage(AuthSessionCache.CachedSession cachedSession) {
+        Browser.NewContextOptions options = new Browser.NewContextOptions()
+                .setLocale("uk-UA").setViewportSize(1440, 1000)
+                .setStorageState(cachedSession.storageStateJson());
+        BrowserContext newContext = browser.newContext(options);
+        initializeContext(newContext, true);
+        restoreSessionStorage(newContext, cachedSession.sessionStorageJson());
+        return createPage(newContext);
+    }
+
+    private void initializeContext(BrowserContext newContext, boolean privateSession) {
+        context = newContext;
+        sensitive = privateSession;
+        tracing = false;
         context.setDefaultTimeout(config.timeout());
         context.setDefaultNavigationTimeout(30000);
-        if (restoreGoogleAuthentication) restoreGoogleSessionStorage();
-        else {
+        if (privateSession) {
+            protect();
+        } else {
             context.tracing().start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
             tracing = true;
         }
-        Page page = context.newPage();
+    }
+
+    private Page createPage(BrowserContext pageContext) {
+        Page page = pageContext.newPage();
+        observe(page);
+        return page;
+    }
+
+    public AuthSessionCache.CachedSession snapshot(Page page) {
+        BrowserContext pageContext = page.context();
+        String sessionStorage = (String) page.evaluate("() => JSON.stringify(sessionStorage)");
+        return new AuthSessionCache.CachedSession(pageContext.storageState(), sessionStorage);
+    }
+    public static void observeGuest(Page page) {
+        BrowserSession session = CURRENT.get();
+        if (session != null) session.observe(page);
+    }
+    private void observe(Page page) {
         page.onConsoleMessage(message -> record(consoleLogs,
                 "[" + message.type().toUpperCase() + "] " + message.text()));
         page.onPageError(error -> record(consoleLogs, "[PAGE ERROR] " + error));
@@ -78,14 +143,14 @@ public final class BrowserSession implements AutoCloseable {
                         + response.request().method() + " " + safeUrl(response.url()));
             }
             if (isGameStart(response.url()) && response.status() >= 400) {
-                record(networkLogs, "[RESPONSE BODY] " + response.text());
+                try { record(networkLogs, "[RESPONSE BODY] " + response.text()); }
+                catch (PlaywrightException unavailable) { record(networkLogs, "[RESPONSE BODY] unavailable"); }
             }
             if (response.status() >= 500 && response.request().method().equals("POST")
                     && URI.create(response.url()).getPath().endsWith("/user/login")) {
                 log.warn("Authentication endpoint returned HTTP {}", response.status());
             }
         });
-        return page;
     }
     private void record(CopyOnWriteArrayList<String> destination, String message) {
         if (destination.size() >= MAX_LOG_ENTRIES) return;
@@ -118,12 +183,11 @@ public final class BrowserSession implements AutoCloseable {
     }
     private String consoleLog() { return String.join(System.lineSeparator(), consoleLogs); }
     private String networkLog() { return String.join(System.lineSeparator(), networkLogs); }
-    private void restoreGoogleSessionStorage() {
-        String sessionStorage = config.googleSessionStorage().replace("\\", "\\\\").replace("'", "\\'");
-        context.addInitScript("(state => {"
+    private void restoreSessionStorage(BrowserContext target, String sessionStorageJson) {
+        target.addInitScript("(state => {"
                 + "if (location.hostname.endsWith('nbt.expert')) {"
-                + "for (const [key, value] of Object.entries(JSON.parse(state))) sessionStorage.setItem(key, value);"
-                + "}})('" + sessionStorage + "')");
+                + "for (const [key, value] of Object.entries(state)) sessionStorage.setItem(key, value);"
+                + "}})(" + sessionStorageJson + ")");
     }
     public void protect() {
         // Stop recording BEFORE either credential is passed to Playwright.
@@ -135,25 +199,33 @@ public final class BrowserSession implements AutoCloseable {
         }
     }
     public void finish(ArtifactCollector collector, String testId, boolean failed) {
-        try { collector.finish(context, tracing, sensitive, testId, failed, consoleLog(), networkLog()); }
-        finally {
-            tracing = false;
-            if (context != null) {
-                try { context.close(); }
-                catch (RuntimeException e) { log.warn("Context cleanup failed ({})", e.getClass().getSimpleName()); }
-                finally { context = null; }
+        collect(collector, testId, failed);
+    }
+    public void collect(ArtifactCollector collector, String testId, boolean failed) {
+        if (context == null) return;
+        collector.finish(context, tracing, sensitive, testId, failed, consoleLog(), networkLog());
+        tracing = false;
+        if (failed && browser != null) {
+            int index = 0;
+            for (BrowserContext other : browser.contexts()) {
+                if (other != context) collector.finish(other, false, true, testId + "-guest-" + index++, true,
+                        consoleLog(), networkLog());
             }
         }
     }
     @Override public void close() {
         try {
-            if (browser != null) browser.close();
-        } catch (RuntimeException e) { log.warn("Browser cleanup failed ({})", e.getClass().getSimpleName()); }
-        finally {
-            if (playwright != null) {
-                try { playwright.close(); }
-                catch (RuntimeException e) { log.warn("Playwright cleanup failed ({})", e.getClass().getSimpleName()); }
+            if (browser != null && browser.isConnected()) {
+                for (BrowserContext open : java.util.List.copyOf(browser.contexts())) open.close();
             }
+        } catch (RuntimeException failure) {
+            BrowserWorker worker = WORKER.get();
+            WORKER.remove();
+            if (worker != null && workers.remove(worker)) worker.shutdown();
+            throw failure;
+        } finally {
+            context = null;
+            CURRENT.remove();
         }
     }
 }

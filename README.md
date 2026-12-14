@@ -14,7 +14,7 @@
 | SLF4J + slf4j-simple | 2.0.20 | Logging |
 | GitHub Actions / Pages | — | CI and report hosting |
 
-The tests use Page Objects with an abstract `BasePage`. Pages provide locators, actions, and readiness waits; assertions are defined in `SmokeTest`. Browser sessions and reporting are separate components. Dependency versions are defined in `pom.xml`.
+The tests use Page Objects with an abstract `BasePage`. Pages provide locators, actions, and readiness waits; assertions are defined in the domain test classes. Browser sessions and reporting are separate components. Dependency versions are defined in `pom.xml`.
 
 ## Installation and execution
 
@@ -40,8 +40,11 @@ mvn clean test -Dheadless=true
 Run a single test:
 
 ```bash
-mvn test -Dtest=SmokeTest#loginWithValidCredentials -Dheadless=true
+mvn test '-Dtest=AuthAndLocalizationTest#loginWithValidCredentials' -Dheadless=true
 ```
+
+Set TestNG workers with `-Dthreads=N` or `TEST_THREADS` (default 2). Each worker reuses Chromium and opens a fresh context per test.
+The account pool is local to a JVM. Use separate accounts if running locally while CI is active.
 
 ## IntelliJ IDEA
 
@@ -55,25 +58,36 @@ The **NutriMind UI** configuration runs tests with a visible browser window.
 
 ## Credentials and configuration
 
-Provide `TEST_EMAIL` and `TEST_PASSWORD` for the primary account. Add `TEST_EMAIL2` and `TEST_PASSWORD2` 
-together to configure the secondary account for Smoke - 18 and two-player game tests. Actual values must not be committed.
-Smoke - 9 uses exported Google authentication state rather than entering Google credentials during CI.
+`TEST_EMAIL` and `TEST_PASSWORD` are required only by tests that authenticate. Public login, registration,
+recovery, and password-visibility checks can run without them. Configure up to four distinct accounts using complete email/password pairs. One-player tests lease any free account. Two-player tests wait for two available accounts and skip if fewer than two are configured.
+Smoke - 9 uses a manually exported Google authentication state. Google credentials are never entered by Playwright.
+If the state is absent, expired, or malformed, only Smoke - 9 is skipped with a configuration reason.
 
 Local execution also reads `.secrets/users.properties` using those environment-variable names as property keys. 
 This directory is ignored by Git and the local file has owner-only permissions. Environment variables take precedence 
 over the file. Keep secrets out of Maven command-line arguments.
 
-Optional overrides: `BASE_URL`, `HEADLESS`, and `TEST_TIMEOUT`. Other authentication and navigation scenarios use the primary account.
+Optional overrides: `BASE_URL`, `HEADLESS`, and `TEST_TIMEOUT`.
+
+Smoke 19 and Smoke 20 create their protected room through the UI with one leased account, then use a second account to join it with a valid or invalid password. The room is closed through the UI during
+test cleanup, so no pre-created room or `PROTECTED_ROOM_*` secret is required.
 
 ### One-time Google session export
 
-To create reusable Google authentication files, run:
+Run the manual setup utility locally:
 
 ```bash
-mvn test -Dtest=GoogleAuthenticationStateSetupTest
+mvn test-compile exec:java \
+  -Dexec.mainClass=expert.nbt.nutrimind.manual.GoogleAuthenticationStateSetupTest
 ```
 
-Chromium opens visibly. Select **Log in with Google**, complete the sign-in manually, and wait for the game-selection page. The utility then saves `.secrets/google-storage-state.json` and `.secrets/google-session-storage.json`. Both files contain session credentials and must never be committed, attached to Allure, or shared.
+The utility opens a separate regular Chrome profile with remote debugging enabled. Complete Google sign-in
+manually in that window; Playwright is not connected during password entry. After the English NutriMind
+game-type page opens, the utility detects it automatically, connects only to export, and saves
+`.secrets/google-storage-state.json` and
+`.secrets/google-session-storage.json`. These files contain session credentials and must never be committed,
+attached to Allure, or shared. For GitHub Actions, store the two files as the matching repository Secrets;
+the workflow accepts raw JSON or Base64-encoded JSON.
 
 ## Allure and diagnostics
 
@@ -93,7 +107,7 @@ mvn allure:serve
 | `target/surefire-reports/` | TestNG / Maven reports |
 | `target/artifacts/<method>-<account>/` | Screenshots and traces for failed tests |
 
-Credential objects appear as `primary` or `secondary` in TestNG/Allure parameters. Login and logout scenarios run only for the primary account. Before credentials are entered, tracing is stopped 
+Credential objects appear as `primary` or `secondary` in TestNG/Allure parameters. Before credentials are entered, tracing is stopped
 and screenshots are disabled for that session. Failure messages are redacted before TestNG/Allure serialize them.
 
 Allure configuration: `src/test/resources/allure.properties`. Running `mvn clean` deletes local results in `target`.
@@ -117,14 +131,15 @@ mvn test -Dorg.slf4j.simpleLogger.log.expert.nbt.nutrimind=debug
 
 ## GitHub Actions and Pages
 
-Workflow: `.github/workflows/ui-tests.yml`. It runs on pushes (except to `allure-history`), pull requests, or manually
-through **Actions → NutriMind UI tests → Run workflow**. The runner uses Ubuntu 24.04, Temurin JDK 17, and headless Chromium.
+Workflow: `.github/workflows/ui-tests.yml`. Browser-free compilation and utility checks run on pushes and pull
+requests; the full browser suite runs manually through **Actions → NutriMind UI tests → Run workflow**. The runner
+uses Ubuntu 24.04, Temurin JDK 17, and headless Chromium.
 
 Configure credentials under **Settings → Secrets and variables → Actions**:
 
-- `TEST_EMAIL` and `TEST_PASSWORD` — primary account (required).
-- `TEST_EMAIL2` and `TEST_PASSWORD2` — secondary account reserved for two-player game tests.
-- `GOOGLE_STORAGE_STATE` and `GOOGLE_SESSION_STORAGE` — authentication JSON files for Smoke - 9 (configure both together). The workflow accepts either raw JSON or Base64-encoded JSON.
+- `TEST_EMAIL` and `TEST_PASSWORD` — primary account for authenticated tests; configure both together.
+- Optional pairs `TEST_EMAIL2`/`TEST_PASSWORD2`, `TEST_EMAIL3`/`TEST_PASSWORD3`, and `TEST_EMAIL4`/`TEST_PASSWORD4` increase available capacity.
+- `GOOGLE_STORAGE_STATE` and `GOOGLE_SESSION_STORAGE` — manually exported state files for Smoke - 9.
 
 Use repository variables for optional `BASE_URL` and `ALLURE_PAGES_URL` overrides.
 
@@ -142,10 +157,9 @@ The public report excludes ZIP traces containing session data. Credential-bearin
 - [Latest report](https://mlm-ecosystem.github.io/nutrimind-qa-automation/latest/).
 - Individual report: `runs/<run_id>-<attempt>/` relative to the Pages base URL.
 
-The archive is stored in the `allure-history` branch without automatic report deletion.
-Each newly published attempt has a separate entry. Available artifacts from earlier runs are imported automatically;
-expired or deleted results cannot be recovered. Allure 2 History/Trends show the latest 20 runs,
-while complete older reports remain accessible in the archive.
+The archive in the `allure-history` branch keeps the latest 10 published reports. Each attempt counts as a separate
+report. Older report directories are removed from the current archive when a new report is published. Allure
+History/Trends can still contain summaries of older runs, even when their full reports are no longer published.
 
 Local runs and runs from other branches or pull requests are not automatically added to this archive.
 Running `mvn clean` locally does not affect the GitHub archive.

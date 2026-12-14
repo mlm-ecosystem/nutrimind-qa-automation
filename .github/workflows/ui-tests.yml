@@ -13,14 +13,38 @@ on:
         options:
           - '1'
           - '2'
+          - '3'
           - '4'
 permissions:
   contents: read
-concurrency:
-  group: ui-tests-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
+  quality-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Compile test sources
+        run: mvn -B test-compile
+      - name: Install Chromium for synthetic DOM checks
+        run: mvn -B exec:java -Dexec.args="install --with-deps chromium"
+      - name: Run synthetic DOM and URL utility contracts
+        run: mvn -B test -Dtestng.suite.file=src/test/resources/testng-utilities.xml
+      - name: Verify public Allure result filtering
+        run: python3 -B -m unittest discover -s .github/scripts/tests
+
   ui-tests:
+    needs: quality-checks
+    if: ${{ needs.quality-checks.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    concurrency:
+      group: ui-tests-${{ github.workflow }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     outputs:
       pages-ready: ${{ steps.public-results-artifact.outcome == 'success' }}
@@ -35,6 +59,10 @@ jobs:
       TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
       TEST_EMAIL2: ${{ secrets.TEST_EMAIL2 }}
       TEST_PASSWORD2: ${{ secrets.TEST_PASSWORD2 }}
+      TEST_EMAIL3: ${{ secrets.TEST_EMAIL3 }}
+      TEST_PASSWORD3: ${{ secrets.TEST_PASSWORD3 }}
+      TEST_EMAIL4: ${{ secrets.TEST_EMAIL4 }}
+      TEST_PASSWORD4: ${{ secrets.TEST_PASSWORD4 }}
       GOOGLE_STORAGE_STATE: ${{ secrets.GOOGLE_STORAGE_STATE }}
       GOOGLE_SESSION_STORAGE: ${{ secrets.GOOGLE_SESSION_STORAGE }}
       GOOGLE_STORAGE_STATE_PATH: target/auth/google-storage-state.json
@@ -53,16 +81,26 @@ jobs:
             echo '::error::Configure TEST_EMAIL and TEST_PASSWORD in repository Actions Secrets.'
             exit 1
           fi
-          if { [ -n "$TEST_EMAIL2" ] && [ -z "$TEST_PASSWORD2" ]; } || { [ -z "$TEST_EMAIL2" ] && [ -n "$TEST_PASSWORD2" ]; }; then
-            echo '::error::Configure both TEST_EMAIL2 and TEST_PASSWORD2.'
-            exit 1
-          fi
+          for slot in 2 3 4; do
+            email_key="TEST_EMAIL$slot"
+            password_key="TEST_PASSWORD$slot"
+            if { [[ -n ${!email_key} ]] && [[ -z ${!password_key} ]]; } || { [[ -z ${!email_key} ]] && [[ -n ${!password_key} ]]; }; then
+              echo "::error::Configure both $email_key and $password_key."
+              exit 1
+            fi
+          done
           if { [ -n "$GOOGLE_STORAGE_STATE" ] && [ -z "$GOOGLE_SESSION_STORAGE" ]; } || { [ -z "$GOOGLE_STORAGE_STATE" ] && [ -n "$GOOGLE_SESSION_STORAGE" ]; }; then
             echo '::error::Configure both GOOGLE_STORAGE_STATE and GOOGLE_SESSION_STORAGE.'
             exit 1
           fi
+          if [ -z "$GOOGLE_STORAGE_STATE" ] || [ -z "$GOOGLE_SESSION_STORAGE" ]; then
+            echo '::error::The full smoke suite requires GOOGLE_STORAGE_STATE and GOOGLE_SESSION_STORAGE.'
+            exit 1
+          fi
       - name: Install Chromium and system dependencies
         run: mvn -B exec:java -Dexec.args="install --with-deps chromium"
+      - name: Clear previous build results
+        run: mvn -B clean
       - name: Restore Google authentication state
         if: ${{ env.GOOGLE_STORAGE_STATE != '' && env.GOOGLE_SESSION_STORAGE != '' }}
         run: |
@@ -90,6 +128,9 @@ jobs:
           restore_json_secret "$GOOGLE_SESSION_STORAGE" target/auth/google-session-storage.json GOOGLE_SESSION_STORAGE
       - name: Run TestNG suite
         run: mvn -B test -Dthreads="$TEST_THREADS"
+      - name: Verify complete Smoke results
+        if: ${{ always() && !cancelled() }}
+        run: python3 .github/scripts/check-smoke-results.py
       - name: Record test attempt
         if: ${{ always() && hashFiles('target/allure-results/*-result.json') != '' }}
         run: python3 .github/scripts/record-test-run.py
@@ -158,6 +199,8 @@ jobs:
         run: |
           export RUN_CREATED_AT="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)"
           python3 .github/scripts/allure_archive.py
+      - name: Check report archive integrity
+        run: python3 .github/scripts/check-archive-integrity.py target/allure-archive
       - name: Save complete report archive
         run: |
           git -C target/allure-archive config user.name 'github-actions[bot]'

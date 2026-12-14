@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import os
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
@@ -22,8 +23,10 @@ class ArchiveTest(unittest.TestCase):
         self.source = self.root / "results"
         self.source.mkdir()
         (self.source / "test-result.json").write_text(json.dumps({
-            "name": "test", "attachments": [{"type": "application/zip", "source": "trace.zip"},
-                                              {"type": "image/png", "source": "screen.png"}]}))
+            "uuid": "test-id", "name": "test", "status": "passed", "stage": "finished",
+            "labels": [{"name": "framework", "value": "testng"}],
+            "attachments": [{"type": "application/zip", "source": "trace.zip"},
+                            {"type": "image/png", "source": "screen.png"}]}))
         (self.source / "trace.zip").write_bytes(b"session data")
         (self.source / "screen.png").write_bytes(b"screenshot")
         self.env = patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"})
@@ -52,16 +55,17 @@ class ArchiveTest(unittest.TestCase):
         archive_module.add_run(self.archive, self.source, self.run_info(number, attempt),
                                "https://owner.github.io/repo/")
 
-    def test_keeps_all_reports_beyond_allure_history_limit(self):
+    def test_keeps_only_latest_ten_reports(self):
         with patch.object(archive_module, "generate", side_effect=self.fake_generate):
             for number in range(1, 26):
                 self.add(number)
-        self.assertEqual(len(list((self.archive / "runs").iterdir())), 25)
+        self.assertEqual(archive_module.retain_latest_reports(self.archive), 15)
+        self.assertEqual(len(list((self.archive / "runs").iterdir())), 10)
         trend = json.loads((self.archive / "latest/history/history-trend.json").read_text())
         self.assertEqual(len(trend), 20)
-        self.assertTrue((self.archive / "runs/101-1/index.html").exists())
+        self.assertFalse((self.archive / "runs/101-1/index.html").exists())
         archive_module.build_index(self.archive)
-        self.assertIn('runs/101-1/', (self.archive / "index.html").read_text())
+        self.assertNotIn('runs/101-1/', (self.archive / "index.html").read_text())
         self.assertIn('runs/125-1/', (self.archive / "index.html").read_text())
 
     def test_retry_is_separate_and_republishing_is_idempotent(self):
@@ -74,6 +78,56 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual([x["key"] for x in manifest], ["101-2", "101-1"])
         # Original diagnostics remain intact.
         self.assertTrue((self.source / "trace.zip").exists())
+
+    def test_restored_archive_preserves_history_and_accepts_new_runs(self):
+        with patch.object(archive_module, "generate", side_effect=self.fake_generate):
+            self.add(1)
+            self.add(2)
+            archive_module.build_index(self.archive)
+            backup = self.root / "backup"
+            shutil.copytree(self.archive, backup)
+            restored = self.root / "restored"
+            shutil.copytree(backup, restored)
+            archive_module.add_run(restored, self.source, self.run_info(3),
+                                   "https://owner.github.io/repo/")
+            archive_module.add_run(restored, self.source, self.run_info(2),
+                                   "https://owner.github.io/repo/")
+            archive_module.build_index(restored)
+        manifest = json.loads((restored / "runs.json").read_text())
+        self.assertEqual([item["key"] for item in manifest], ["103-1", "102-1", "101-1"])
+        self.assertEqual(len(json.loads((restored / "latest/history/history-trend.json").read_text())), 3)
+        for key in ("101-1", "102-1", "103-1"):
+            self.assertTrue((restored / "runs" / key / "index.html").is_file())
+            self.assertIn(f"runs/{key}/", (restored / "index.html").read_text())
+        self.assertEqual(len(json.loads((backup / "runs.json").read_text())), 2)
+
+    def test_public_results_allowlist_removes_sensitive_nested_content(self):
+        marker = "PRIVATE-MARKER-DO-NOT-PUBLISH"
+        source_result = {
+            "uuid": "safe-id", "name": "safe test", "status": "failed", "stage": "finished",
+            "historyId": "history", "labels": [
+                {"name": "feature", "value": "Smoke"},
+                {"name": "host", "value": marker},
+            ],
+            "statusDetails": {"message": marker, "trace": marker},
+            "parameters": [{"name": "password", "value": marker}],
+            "links": [{"url": f"https://example.test/?token={marker}"}],
+            "steps": [{"name": marker, "statusDetails": {"message": marker}}],
+            "attachments": [{"name": marker, "source": "screen.png", "type": "image/png"}],
+        }
+        (self.source / "test-result.json").write_text(json.dumps(source_result))
+        public = self.root / "public"
+        archive_module.public_results(self.source, public)
+        public_json = (public / "test-result.json").read_text()
+        self.assertNotIn(marker, public_json)
+        self.assertEqual(set(json.loads(public_json)),
+                         {"uuid", "name", "status", "stage", "historyId", "labels"})
+        self.assertTrue((self.source / "screen.png").exists())
+
+        report = self.root / "public-report"
+        report.mkdir()
+        (report / "index.html").write_text(public_json)
+        self.assertNotIn(marker, (report / "index.html").read_text())
 
     def test_does_not_backfill_expired_current_or_other_branch_artifacts(self):
         records = [

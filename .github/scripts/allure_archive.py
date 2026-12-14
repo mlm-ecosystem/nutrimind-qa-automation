@@ -1,4 +1,4 @@
-"""Keep complete Allure reports and recover available earlier main-branch runs."""
+"""Keep the latest ten Allure reports and recover available main-branch runs."""
 import html
 import json
 import os
@@ -9,6 +9,8 @@ import subprocess
 import tempfile
 import zipfile
 
+REPORT_LIMIT = 10
+
 
 def command(*args, **kwargs):
     return subprocess.run(args, check=True, **kwargs)
@@ -18,40 +20,44 @@ def read_json(path, fallback):
     return json.loads(path.read_text()) if path.exists() else fallback
 
 
-def sanitize(value, excluded):
-    if isinstance(value, dict):
-        if "attachments" in value:
-            kept = []
-            for attachment in value["attachments"]:
-                if attachment.get("type") == "application/zip" or attachment.get("source", "").endswith(".zip"):
-                    excluded.add(attachment["source"])
-                else:
-                    kept.append(attachment)
-            value["attachments"] = kept
-        for child in value.values():
-            sanitize(child, excluded)
-    elif isinstance(value, list):
-        for child in value:
-            sanitize(child, excluded)
+PUBLIC_RESULT_FIELDS = {
+    "uuid", "historyId", "testCaseId", "name", "fullName", "status", "stage", "start", "stop",
+}
+PUBLIC_LABEL_NAMES = {
+    "framework", "language", "package", "testClass", "testMethod", "parentSuite", "suite", "subSuite",
+    "epic", "feature", "story", "severity", "tag",
+}
+
+
+def public_result(result):
+    if not isinstance(result, dict):
+        raise ValueError("Allure result must be a JSON object")
+    sanitized = {field: result[field] for field in PUBLIC_RESULT_FIELDS if field in result}
+    labels = result.get("labels", [])
+    if not isinstance(labels, list):
+        raise ValueError("Allure result labels must be a list")
+    safe_labels = [
+        {"name": label["name"], "value": label["value"]}
+        for label in labels
+        if isinstance(label, dict)
+        and label.get("name") in PUBLIC_LABEL_NAMES
+        and isinstance(label.get("value"), str)
+    ]
+    if safe_labels:
+        sanitized["labels"] = safe_labels
+    return sanitized
 
 
 def public_results(source, target):
-    if not list(source.glob("*-result.json")):
+    result_paths = list(source.glob("*-result.json"))
+    if not result_paths:
         raise ValueError(f"No test results in {source}")
     if target.exists():
         shutil.rmtree(target)
-    shutil.copytree(source, target)
-    excluded = set()
-    for path in target.glob("*.json"):
-        data = json.loads(path.read_text())
-        sanitize(data, excluded)
-        path.write_text(json.dumps(data, ensure_ascii=False))
-    for path in target.iterdir():
-        if path.name in excluded or path.suffix == ".zip":
-            path.unlink()
-    # Never trust embedded history/executor from imported artifacts.
-    shutil.rmtree(target / "history", ignore_errors=True)
-    (target / "executor.json").unlink(missing_ok=True)
+    target.mkdir(parents=True)
+    for path in result_paths:
+        result = public_result(json.loads(path.read_text()))
+        (target / path.name).write_text(json.dumps(result, ensure_ascii=False))
 
 
 def generate(source, report):
@@ -127,10 +133,30 @@ def build_index(archive):
 <style>body{font:16px system-ui;max-width:1100px;margin:40px auto;padding:0 20px;color:#202124}a{color:#1263bd}table{border-collapse:collapse;width:100%}th,td{padding:12px;text-align:left;border-bottom:1px solid #ddd}nav{margin:24px 0}small{color:#555}</style>
 <h1>NutriMind — архів Allure</h1><nav><a href="latest/">Відкрити останній звіт</a></nav>
 <p>Збережених запусків: ''' + str(len(manifest)) + '''. Кожна спроба має окремий звіт.</p>
-<small>Повні звіти збережені в архіві. History і Trends у Allure 2 показують останні 20 прогонів.</small>
+<small>В архіві зберігаються останні 10 звітів. Історія Allure може містити дані старіших прогонів.</small>
 <table><thead><tr><th>Запуск</th><th>Дата (UTC)</th><th>Commit</th><th>Passed</th><th>Failed / Broken</th><th>Skipped</th><th>Логи</th></tr></thead><tbody>'''
         + "".join(rows) + "</tbody></table></html>")
     (archive / ".nojekyll").touch()
+
+
+def retain_latest_reports(archive):
+    manifest_path = archive / "runs.json"
+    manifest = read_json(manifest_path, [])
+    manifest.sort(key=lambda item: (item["number"], item["attempt"]), reverse=True)
+    kept, removed = manifest[:REPORT_LIMIT], manifest[REPORT_LIMIT:]
+    for item in removed:
+        key = item["key"]
+        if not isinstance(key, str) or not re.fullmatch(r"\d+-\d+", key):
+            raise ValueError("Archive manifest contains an invalid run key")
+        directory = archive / "runs" / key
+        if directory.is_symlink():
+            raise ValueError("Archive report directory must not be a symlink")
+    for item in removed:
+        directory = archive / "runs" / item["key"]
+        if directory.exists():
+            shutil.rmtree(directory)
+    manifest_path.write_text(json.dumps(kept, ensure_ascii=False, indent=2))
+    return len(removed)
 
 
 def api(path):
@@ -156,12 +182,14 @@ def backfill(archive, current_id, base_url):
         run_id = run["id"]
         if run_id not in candidates or artifact["id"] > candidates[run_id]["id"]:
             candidates[run_id] = artifact
-    archived_keys = {item["key"] for item in read_json(archive / "runs.json", [])}
+    existing = read_json(archive / "runs.json", [])
+    archived_keys = {item["key"] for item in existing}
+    oldest_number = min((item["number"] for item in existing), default=0) if len(existing) >= REPORT_LIMIT else 0
     runs = []
     for run_id, artifact in candidates.items():
         run = api(f"repos/{repository}/actions/runs/{run_id}")
         key = f"{run_id}-{run['run_attempt']}"
-        if (key not in archived_keys and run["status"] == "completed"
+        if (key not in archived_keys and run["run_number"] >= oldest_number and run["status"] == "completed"
                 and run["event"] in ("push", "workflow_dispatch")
                 and run["path"] == ".github/workflows/ui-tests.yml"):
             runs.append((run, artifact))
@@ -212,6 +240,7 @@ def main():
         "html_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
     }
     add_run(archive, Path("target/allure-public-results"), current, base_url)
+    retain_latest_reports(archive)
     build_index(archive)
 
 

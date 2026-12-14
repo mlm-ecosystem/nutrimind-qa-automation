@@ -1,0 +1,58 @@
+package expert.nbt.nutrimind.tests.game;
+
+import expert.nbt.nutrimind.tests.BaseTest;
+
+import expert.nbt.nutrimind.pages.game.CreateNewGameSoloPage;
+import expert.nbt.nutrimind.pages.game.EditingRoomPage;
+
+import expert.nbt.nutrimind.config.Credentials;
+import expert.nbt.nutrimind.i18n.Language;
+import expert.nbt.nutrimind.support.UiAssertions;
+import io.qameta.allure.*;
+import java.util.UUID;
+import org.testng.annotations.Test;
+import static org.testng.Assert.*;
+
+@Epic("NutriMind")
+@Feature("Smoke")
+@Severity(SeverityLevel.CRITICAL)
+public final class SoloGameSetupTest extends BaseTest {
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 10: Выбор типа игры ROLE в одиночной игре")
+    public void selectRoleInSoloGame(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("ROLE");
+        UiAssertions.urlAllowingQuery(soloGame.page(), config.game("create-game;view=one-player"), "the solo-game creation page opens");
+        UiAssertions.text(soloGame.selectedButton("ROLE"), "Selected", "ROLE is selected");
+        UiAssertions.enabled(soloGame.createButton(), "Create is enabled after selecting ROLE");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 11: Переключение между типами QUEST и ROLE в одиночной игре")
+    public void switchQuestAndRoleInSoloGame(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        soloGame.selectGameType("ROLE");
+        soloGame.selectGameType("QUEST");
+        UiAssertions.urlAllowingQuery(soloGame.page(), config.game("create-game;view=one-player"), "the solo-game creation page remains open");
+        UiAssertions.text(soloGame.selectedButton("QUEST"), "Selected", "QUEST is selected after switching back");
+        UiAssertions.text(soloGame.selectButton("ROLE"), "Select", "ROLE is not selected after switching back to QUEST");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 21: Создание одиночной ROLE комнаты")
+    public void createSoloRoleRoom(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("ROLE");
+        EditingRoomPage room = soloGame.createGame();
+        UiAssertions.urlWithRoomId(room.page(), config.game(""), "the created solo ROLE room ID is present in the URL");
+        UiAssertions.text(room.heading(), "Editing a room", "the Editing a room page is displayed for ROLE");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 22: Создание одиночной QUEST комнаты")
+    public void createSoloQuestRoom(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        UiAssertions.urlWithRoomId(room.page(), config.game(""), "the created solo QUEST room ID is present in the URL");
+        UiAssertions.text(room.heading(), "Editing a room", "the Editing a room page is displayed for QUEST");
+    }
+}

@@ -1,0 +1,148 @@
+package expert.nbt.nutrimind.tests.game;
+
+import expert.nbt.nutrimind.tests.BaseTest;
+
+import expert.nbt.nutrimind.pages.game.ChooseGameTypePage;
+import expert.nbt.nutrimind.pages.game.ChooseGameModePage;
+import expert.nbt.nutrimind.pages.game.CreateNewGamePlayInTeamPage;
+import expert.nbt.nutrimind.pages.game.EditingRoomPage;
+import expert.nbt.nutrimind.pages.game.JoinTheGamePage;
+import expert.nbt.nutrimind.pages.game.ProtectedRoomScenario;
+import expert.nbt.nutrimind.pages.game.ShareTheGameModal;
+import expert.nbt.nutrimind.pages.game.WaitingForPlayersPage;
+
+import expert.nbt.nutrimind.config.Credentials;
+import expert.nbt.nutrimind.i18n.Language;
+import expert.nbt.nutrimind.support.UiAssertions;
+import io.qameta.allure.*;
+import java.util.UUID;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
+import static org.testng.Assert.*;
+
+@Epic("NutriMind")
+@Feature("Smoke")
+@Severity(SeverityLevel.CRITICAL)
+public final class TeamGameLobbyTest extends BaseTest {
+
+    @DataProvider(name = "primaryAndSecondary")
+    public Object[][] primaryAndSecondary() {
+        return new Object[][]{{Credentials.role("primary"), Credentials.role("secondary")}};
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 12: Блокирование создания командной игры без названия")
+    public void preventCreatingTeamGameWithoutName(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectOrganizer();
+        UiAssertions.urlAllowingQuery(teamGame.page(), config.game("create-game;view=many-players"), "the team-game creation page opens");
+        UiAssertions.attribute(teamGame.gameName(), "required", "", "Game name is required");
+        UiAssertions.disabled(teamGame.createButton(), "Create is disabled when Game name is empty");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 13: Блокирование создания командной игры с названием из пробелов")
+    public void preventCreatingTeamGameWithWhitespaceOnlyName(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectOrganizer();
+        teamGame.enterGameName("   ");
+        UiAssertions.urlAllowingQuery(teamGame.page(), config.game("create-game;view=many-players"), "the team-game creation page remains open");
+        UiAssertions.disabled(teamGame.createButton(), "Create is disabled when Game name contains only spaces");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 14: Создание защищённой командной игры")
+    public void createProtectedTeamGame(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectOrganizer();
+        teamGame.enterGameName("Smoke14-" + UUID.randomUUID().toString().substring(0, 8));
+        teamGame.enterSecurityCode("1234");
+        teamGame.selectNumberOfPlayers(2);
+        UiAssertions.value(teamGame.securityCode(), "1234", "Security code accepts 1234");
+        EditingRoomPage gameRoom = teamGame.createGame();
+        UiAssertions.urlWithRoomId(gameRoom.page(), config.game(""), "the created room ID is present in the URL");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 15: Удаление только что созданной командной игры")
+    public void deleteNewTeamGame(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectOrganizer();
+        teamGame.enterGameName("Smoke15-" + UUID.randomUUID().toString().substring(0, 8));
+        teamGame.enterSecurityCode("1234");
+        teamGame.selectNumberOfPlayers(2);
+        UiAssertions.value(teamGame.securityCode(), "1234", "Security code accepts 1234");
+        EditingRoomPage gameRoom = teamGame.createGame();
+        UiAssertions.urlWithRoomId(gameRoom.page(), config.game(""), "the created room ID is present in the URL");
+        gameRoom.cancelGame();
+        ChooseGameModePage gameTypes = gameRoom.confirmCancellation();
+        UiAssertions.text(gameTypes.heading(), "Choose a game mode", "the game-mode selection page is displayed after deletion");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 16: Валидация обязательного поля Player name при редактировании")
+    public void requirePlayerNameWhenEditing(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectOrganizer();
+        teamGame.enterGameName("Smoke16-" + UUID.randomUUID().toString().substring(0, 8));
+        teamGame.enterSecurityCode("1234");
+        teamGame.selectNumberOfPlayers(2);
+        EditingRoomPage initialEditingRoom = teamGame.createGame();
+        initialEditingRoom.enterPlayerName("Player One");
+        WaitingForPlayersPage gameRoom = initialEditingRoom.saveEdits();
+        UiAssertions.visible(gameRoom.editDataButton(), "Save completes and the Edit data control is displayed");
+        EditingRoomPage editingRoom = gameRoom.openEditData();
+        editingRoom.clearPlayerName();
+        UiAssertions.disabled(editingRoom.saveButton(), "Save is disabled when Player name is empty");
+        UiAssertions.attributeContains(editingRoom.playerNameField(), "class", "mat-form-field-invalid",
+                "Player name is highlighted as invalid");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 17: Открытие модального окна Поделиться")
+    public void openShareTheGameModal(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectOrganizer();
+        teamGame.enterGameName("Smoke17-" + UUID.randomUUID().toString().substring(0, 8));
+        teamGame.enterSecurityCode("1234");
+        teamGame.selectNumberOfPlayers(2);
+        EditingRoomPage editingRoom = teamGame.createGame();
+        editingRoom.enterPlayerName("Player One");
+        WaitingForPlayersPage gameRoom = editingRoom.saveEdits();
+        ShareTheGameModal shareModal = gameRoom.openShareTheGame();
+        UiAssertions.text(shareModal.title(), "Share the game", "the Share the game modal title is displayed");
+        UiAssertions.visible(shareModal.copyButton(), "the Copy button is displayed in the Share the game modal");
+        UiAssertions.visible(shareModal.closeButton(), "the Close button is displayed in the Share the game modal");
+    }
+
+    @Test(groups = "smoke", dataProvider = "secondaryUser", description = "Smoke - 18: Закрытие модального окна Поделиться кнопкой Закрыть")
+    public void closeShareTheGameModal(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectOrganizer();
+        teamGame.enterGameName("Smoke18-" + UUID.randomUUID().toString().substring(0, 8));
+        teamGame.enterSecurityCode("1234");
+        teamGame.selectNumberOfPlayers(2);
+        EditingRoomPage editingRoom = teamGame.createGame();
+        editingRoom.enterPlayerName("Player Two");
+        WaitingForPlayersPage gameRoom = editingRoom.saveEdits();
+        ShareTheGameModal shareModal = gameRoom.openShareTheGame();
+        UiAssertions.visible(shareModal.closeButton(), "the Close button is displayed in the Share the game modal");
+        WaitingForPlayersPage waitingForPlayers = shareModal.close();
+        UiAssertions.visible(waitingForPlayers.editDataButton(), "the player waiting page is displayed after closing the modal");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryAndSecondary", description = "Smoke - 19: Вход в защищённую комнату с корректным кодом")
+    public void joinProtectedRoomWithCorrectCode(Credentials owner, Credentials guest) {
+        ProtectedRoomScenario scenario = protectedRoomScenario();
+        scenario.createRoomAs(owner, "Smoke19-" + UUID.randomUUID().toString().substring(0, 8), "1234");
+        JoinTheGamePage games = scenario.openAsGuest(guest);
+        UiAssertions.disabled(games.joinButton(scenario.roomName()), "Join is disabled until the security code is entered");
+        games.enterSecurityCode(scenario.roomName(), scenario.roomCode());
+        EditingRoomPage room = games.joinRoom(scenario.roomName());
+        UiAssertions.urlWithRoomId(room.page(), config.game(""), "the joined room ID is present in the URL");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryAndSecondary", description = "Smoke - 20: Вход в защищённую комнату с некорректным кодом")
+    public void rejectIncorrectProtectedRoomCode(Credentials owner, Credentials guest) {
+        ProtectedRoomScenario scenario = protectedRoomScenario();
+        scenario.createRoomAs(owner, "Smoke20-" + UUID.randomUUID().toString().substring(0, 8), "1234");
+        JoinTheGamePage games = scenario.openAsGuest(guest);
+        UiAssertions.disabled(games.joinButton(scenario.roomName()), "Join is disabled until the security code is entered");
+        games.enterSecurityCode(scenario.roomName(), scenario.incorrectCode());
+        games.joinButton(scenario.roomName()).click();
+        UiAssertions.visible(games.incorrectPasswordDialog(), "an incorrect-room-password dialog is displayed");
+    }
+
+    private ProtectedRoomScenario protectedRoomScenario() {
+        return new ProtectedRoomScenario(config, () -> login().protectPrivateInput(),
+                user -> openAuthenticatedGame(user, Language.EN),
+                user -> openAuthenticatedGameInNewContext(user, Language.EN));
+    }
+}

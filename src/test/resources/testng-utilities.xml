@@ -1,0 +1,16 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Browser-free utility contracts">
+  <test name="Step 1 contracts">
+    <classes>
+      <class name="expert.nbt.nutrimind.contracts.support.BrowserWorkerContractTest"/>
+      <class name="expert.nbt.nutrimind.contracts.config.StepOneUtilityTest"/>
+      <class name="expert.nbt.nutrimind.contracts.config.ClipboardComponentContractTest"/>
+      <class name="expert.nbt.nutrimind.contracts.i18n.LocalizationContractTest"/>
+      <class name="expert.nbt.nutrimind.contracts.support.LinkContractTest"/>
+      <class name="expert.nbt.nutrimind.contracts.support.SmokeSuiteDiscoveryTest"/>
+      <class name="expert.nbt.nutrimind.contracts.support.RoomCleanupContractTest"/>
+      <class name="expert.nbt.nutrimind.contracts.support.UiAssertionsContractTest"/>
+      <class name="expert.nbt.nutrimind.contracts.support.UiAssertionsDomContractTest"/>
+    </classes>
+  </test>
+</suite>

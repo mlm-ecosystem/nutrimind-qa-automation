@@ -13,7 +13,17 @@ public final class Credentials {
         this.username = username;
         this.password = password;
     }
-    public String username() { return username; }
-    public String password() { return password; }
+    private Credentials leased;
+    private Credentials(String alias) {
+        this.alias = alias;
+        this.username = null;
+        this.password = null;
+    }
+    public static Credentials role(String alias) { return new Credentials(alias); }
+    public void bind(Credentials account) { leased = account; }
+    public String rawUsername() { return username; }
+    public String rawPassword() { return password; }
+    public String username() { return leased == null ? username : leased.rawUsername(); }
+    public String password() { return leased == null ? password : leased.rawPassword(); }
     @Override public String toString() { return alias; }
 }
