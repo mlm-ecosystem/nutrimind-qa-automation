@@ -33,7 +33,7 @@ jobs:
       - name: Compile test sources
         run: mvn -B test-compile
       - name: Install Chromium for synthetic DOM checks
-        run: mvn -B exec:java -Dexec.args="install --with-deps chromium"
+        run: mvn -B exec:java -Dexec.args="install chromium"
       - name: Run synthetic DOM and URL utility contracts
         run: mvn -B test -Dtestng.suite.file=src/test/resources/testng-utilities.xml
       - name: Verify public Allure result filtering
@@ -97,8 +97,8 @@ jobs:
             echo '::error::The full smoke suite requires GOOGLE_STORAGE_STATE and GOOGLE_SESSION_STORAGE.'
             exit 1
           fi
-      - name: Install Chromium and system dependencies
-        run: mvn -B exec:java -Dexec.args="install --with-deps chromium"
+      - name: Install Playwright Chromium
+        run: mvn -B exec:java -Dexec.args="install chromium"
       - name: Clear previous build results
         run: mvn -B clean
       - name: Restore Google authentication state
