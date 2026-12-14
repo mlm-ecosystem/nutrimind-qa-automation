@@ -5,25 +5,31 @@ import expert.nbt.nutrimind.pages.BasePage;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Locator;
 import expert.nbt.nutrimind.config.TestConfig;
+import expert.nbt.nutrimind.i18n.Language;
+import expert.nbt.nutrimind.i18n.UiText;
 import expert.nbt.nutrimind.support.RoomCleanup;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("resource")
 public final class CreateNewGamePlayInTeamPage extends BasePage {
     private final Runnable privacy;
+    private final Language language;
+    private final UiText text;
 
-    public CreateNewGamePlayInTeamPage(Page page, TestConfig routes, Runnable privacy) {
+    public CreateNewGamePlayInTeamPage(Page page, TestConfig routes, Runnable privacy, Language language) {
         super(page, routes);
         this.privacy = privacy;
+        this.language = language;
+        this.text = new UiText(language);
     }
 
-    private Locator organizerOption() {
-        return page().getByText(Pattern.compile("^Organizer$", Pattern.CASE_INSENSITIVE))
+    public Locator organizerOption() {
+        return page().getByText(text.text("app.stenTwo.txtOnOnesOwn"), new Page.GetByTextOptions().setExact(true))
                 .filter(new Locator.FilterOptions().setVisible(true));
     }
 
-    private Locator guestOption() {
-        return page().getByText(Pattern.compile("^Guest$", Pattern.CASE_INSENSITIVE))
+    public Locator guestOption() {
+        return page().getByText(text.text("app.stenTwo.txtTeams"), new Page.GetByTextOptions().setExact(true))
                 .filter(new Locator.FilterOptions().setVisible(true));
     }
 
@@ -43,6 +49,14 @@ public final class CreateNewGamePlayInTeamPage extends BasePage {
     public void waitForRoleSelection() {
         organizerOption().waitFor();
         guestOption().waitFor();
+    }
+
+    public Locator backButton() { return page().getByText(text.text("app.buttons.txtBack"), new Page.GetByTextOptions().setExact(true))
+                .filter(new Locator.FilterOptions().setVisible(true)); }
+
+    public ChooseGameTypePage goBack() {
+        backButton().click();
+        return ready(new ChooseGameTypePage(page(), routes(), privacy, language));
     }
 
     public Locator gameName() {

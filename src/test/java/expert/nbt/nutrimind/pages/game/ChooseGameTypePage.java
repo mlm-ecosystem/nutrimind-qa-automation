@@ -41,7 +41,7 @@ public final class ChooseGameTypePage extends BasePage {
         this.onLogout = onLogout;
     }
     public Locator heading() {
-        return page().getByText(new UiText(Language.EN).text("app.stenOne.txtTitle"),
+        return page().getByText(new UiText(language).text("app.stenOne.txtTitle"),
                 new Page.GetByTextOptions().setExact(true));
     }
     public void selectLanguage(Language expected) {
@@ -49,6 +49,10 @@ public final class ChooseGameTypePage extends BasePage {
         new LanguageSwitcher(page()).select(expected,
                 page().getByText(translated.text("app.stenOne.txtTitle"), new Page.GetByTextOptions().setExact(true)));
         language = expected;
+    }
+    public Locator gameOption(String key) {
+        return page().getByText(new UiText(language).text(key), new Page.GetByTextOptions().setExact(true))
+                .filter(new Locator.FilterOptions().setVisible(true));
     }
     public Locator gameOptions() {
         return page().getByText(Pattern.compile("^Play (solo|in a team)$", Pattern.CASE_INSENSITIVE))
@@ -210,12 +214,12 @@ public final class ChooseGameTypePage extends BasePage {
     public CreateNewGameSoloPage chooseSoloGame() {
         page().getByText(Pattern.compile("^Play solo$", Pattern.CASE_INSENSITIVE))
                 .filter(new Locator.FilterOptions().setVisible(true)).locator("xpath=..").click();
-        return ready(new CreateNewGameSoloPage(page(), routes(), privacy));
+        return ready(new CreateNewGameSoloPage(page(), routes(), privacy, language));
     }
     public CreateNewGamePlayInTeamPage chooseTeamGame() {
         page().getByText(Pattern.compile("^Play in a team$", Pattern.CASE_INSENSITIVE))
                 .filter(new Locator.FilterOptions().setVisible(true)).locator("xpath=..").click();
-        CreateNewGamePlayInTeamPage teamGame = new CreateNewGamePlayInTeamPage(page(), routes(), privacy);
+        CreateNewGamePlayInTeamPage teamGame = new CreateNewGamePlayInTeamPage(page(), routes(), privacy, language);
         teamGame.waitForRoleSelection();
         return teamGame;
     }

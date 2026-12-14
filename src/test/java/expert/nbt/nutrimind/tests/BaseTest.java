@@ -17,6 +17,7 @@ import org.testng.SkipException;
 import org.testng.annotations.*;
 import expert.nbt.nutrimind.i18n.Language;
 import expert.nbt.nutrimind.pages.game.ChooseGameTypePage;
+import expert.nbt.nutrimind.pages.game.ProtectedRoomScenario;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Locator;
 
@@ -71,6 +72,12 @@ public abstract class BaseTest implements IHookable {
     /** Opens an independent authenticated context, used by the second player in protected-room flows. */
     protected final ChooseGameTypePage openAuthenticatedGameInNewContext(Credentials user, Language language) {
         return openAuthenticatedGame(user, language, true);
+    }
+
+    protected final ProtectedRoomScenario protectedRoomScenario(Language language) {
+        return new ProtectedRoomScenario(config, () -> login().protectPrivateInput(),
+                user -> openAuthenticatedGame(user, language),
+                user -> openAuthenticatedGameInNewContext(user, language));
     }
 
     private ChooseGameTypePage openAuthenticatedGame(Credentials user, Language language, boolean independentContext) {

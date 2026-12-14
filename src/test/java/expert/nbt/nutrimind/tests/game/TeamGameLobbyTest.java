@@ -18,12 +18,12 @@ import io.qameta.allure.*;
 import java.util.UUID;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
-import static org.testng.Assert.*;
 
 @Epic("NutriMind")
 @Feature("Smoke")
 @Severity(SeverityLevel.CRITICAL)
 public final class TeamGameLobbyTest extends BaseTest {
+
 
     @DataProvider(name = "primaryAndSecondary")
     public Object[][] primaryAndSecondary() {
@@ -120,7 +120,7 @@ public final class TeamGameLobbyTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryAndSecondary", description = "Smoke - 19: Вход в защищённую комнату с корректным кодом")
     public void joinProtectedRoomWithCorrectCode(Credentials owner, Credentials guest) {
-        ProtectedRoomScenario scenario = protectedRoomScenario();
+        ProtectedRoomScenario scenario = protectedRoomScenario(Language.EN);
         scenario.createRoomAs(owner, "Smoke19-" + UUID.randomUUID().toString().substring(0, 8), "1234");
         JoinTheGamePage games = scenario.openAsGuest(guest);
         UiAssertions.disabled(games.joinButton(scenario.roomName()), "Join is disabled until the security code is entered");
@@ -131,7 +131,7 @@ public final class TeamGameLobbyTest extends BaseTest {
 
     @Test(groups = "smoke", dataProvider = "primaryAndSecondary", description = "Smoke - 20: Вход в защищённую комнату с некорректным кодом")
     public void rejectIncorrectProtectedRoomCode(Credentials owner, Credentials guest) {
-        ProtectedRoomScenario scenario = protectedRoomScenario();
+        ProtectedRoomScenario scenario = protectedRoomScenario(Language.EN);
         scenario.createRoomAs(owner, "Smoke20-" + UUID.randomUUID().toString().substring(0, 8), "1234");
         JoinTheGamePage games = scenario.openAsGuest(guest);
         UiAssertions.disabled(games.joinButton(scenario.roomName()), "Join is disabled until the security code is entered");
@@ -140,9 +140,17 @@ public final class TeamGameLobbyTest extends BaseTest {
         UiAssertions.visible(games.incorrectPasswordDialog(), "an incorrect-room-password dialog is displayed");
     }
 
-    private ProtectedRoomScenario protectedRoomScenario() {
-        return new ProtectedRoomScenario(config, () -> login().protectPrivateInput(),
-                user -> openAuthenticatedGame(user, Language.EN),
-                user -> openAuthenticatedGameInNewContext(user, Language.EN));
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 62: Возврат на страницу выбора режима игры из командной игры")
+    public void returnFromTeamGameToGameTypeSelection(Credentials user) {
+        ChooseGameTypePage gameTypes = openAuthenticatedGame(user, Language.EN);
+        UiAssertions.visible(gameTypes.gameOption("app.stenOne.txtOnOnesOwn"), "Play solo is displayed");
+        UiAssertions.visible(gameTypes.gameOption("app.stenOne.txtTeams"), "Play in a team is displayed");
+        CreateNewGamePlayInTeamPage teamGame = gameTypes.chooseTeamGame();
+        UiAssertions.visible(teamGame.organizerOption(), "Organizer is displayed");
+        UiAssertions.visible(teamGame.guestOption(), "Guest is displayed");
+        ChooseGameTypePage returned = teamGame.goBack();
+        UiAssertions.visible(returned.gameOption("app.stenOne.txtOnOnesOwn"), "Play solo is displayed after returning");
+        UiAssertions.visible(returned.gameOption("app.stenOne.txtTeams"), "Play in a team is displayed after returning");
     }
+
 }

@@ -4,19 +4,19 @@ import expert.nbt.nutrimind.tests.BaseTest;
 
 import expert.nbt.nutrimind.pages.game.CreateNewGameSoloPage;
 import expert.nbt.nutrimind.pages.game.EditingRoomPage;
+import expert.nbt.nutrimind.pages.game.ChooseGameTypePage;
 
 import expert.nbt.nutrimind.config.Credentials;
 import expert.nbt.nutrimind.i18n.Language;
 import expert.nbt.nutrimind.support.UiAssertions;
 import io.qameta.allure.*;
-import java.util.UUID;
 import org.testng.annotations.Test;
-import static org.testng.Assert.*;
 
 @Epic("NutriMind")
 @Feature("Smoke")
 @Severity(SeverityLevel.CRITICAL)
 public final class SoloGameSetupTest extends BaseTest {
+
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 10: Выбор типа игры ROLE в одиночной игре")
     public void selectRoleInSoloGame(Credentials user) {
@@ -55,4 +55,18 @@ public final class SoloGameSetupTest extends BaseTest {
         UiAssertions.urlWithRoomId(room.page(), config.game(""), "the created solo QUEST room ID is present in the URL");
         UiAssertions.text(room.heading(), "Editing a room", "the Editing a room page is displayed for QUEST");
     }
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 61: Возврат на страницу выбора режима игры из одиночной игры")
+    public void returnFromSoloGameToGameTypeSelection(Credentials user) {
+        ChooseGameTypePage gameTypes = openAuthenticatedGame(user, Language.EN);
+        UiAssertions.visible(gameTypes.gameOption("app.stenOne.txtOnOnesOwn"), "Play solo is displayed");
+        UiAssertions.visible(gameTypes.gameOption("app.stenOne.txtTeams"), "Play in a team is displayed");
+        CreateNewGameSoloPage soloGame = gameTypes.chooseSoloGame();
+        UiAssertions.visible(soloGame.selectButton("QUEST"), "QUEST is displayed");
+        UiAssertions.visible(soloGame.selectButton("ROLE"), "ROLE is displayed");
+        UiAssertions.disabled(soloGame.createButton(), "Create is disabled before choosing a game type");
+        ChooseGameTypePage returned = soloGame.goBack();
+        UiAssertions.visible(returned.gameOption("app.stenOne.txtOnOnesOwn"), "Play solo is displayed after returning");
+        UiAssertions.visible(returned.gameOption("app.stenOne.txtTeams"), "Play in a team is displayed after returning");
+    }
+
 }
