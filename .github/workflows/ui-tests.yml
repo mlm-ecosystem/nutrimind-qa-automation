@@ -28,6 +28,7 @@ jobs:
       test-run-attempt: ${{ github.run_attempt }}
     timeout-minutes: 15
     env:
+      MAVEN_ARGS: '-ntp -s .github/maven-settings.xml'
       HEADLESS: 'true'
       TEST_THREADS: ${{ inputs.threads || vars.TEST_THREADS || '2' }}
       BASE_URL: ${{ vars.BASE_URL || 'https://play.nutrimind.game.nbt.expert/' }}
@@ -76,7 +77,7 @@ jobs:
       - name: Install Playwright Chromium
         run: mvn -B exec:java -Dexec.args="install chromium"
       - name: Clear previous build results
-        run: mvn -B clean
+        run: rm -rf target
       - name: Restore Google authentication state
         if: ${{ env.GOOGLE_STORAGE_STATE != '' && env.GOOGLE_SESSION_STORAGE != '' }}
         run: |
@@ -103,15 +104,16 @@ jobs:
           restore_json_secret "$GOOGLE_STORAGE_STATE" target/auth/google-storage-state.json GOOGLE_STORAGE_STATE
           restore_json_secret "$GOOGLE_SESSION_STORAGE" target/auth/google-session-storage.json GOOGLE_SESSION_STORAGE
       - name: Run TestNG suite
+        id: smoke-tests
         run: mvn -B test -Dthreads="$TEST_THREADS"
       - name: Verify complete Smoke results
-        if: ${{ always() && !cancelled() }}
+        if: ${{ always() && !cancelled() && steps.smoke-tests.outcome != 'skipped' }}
         run: python3 .github/scripts/check-smoke-results.py
       - name: Record test attempt
         if: ${{ always() && hashFiles('target/allure-results/*-result.json') != '' }}
         run: python3 .github/scripts/record-test-run.py
       - name: Generate Allure HTML report
-        if: always()
+        if: ${{ always() && !cancelled() && hashFiles('target/allure-results/*-result.json') != '' }}
         run: mvn -B io.qameta.allure:allure-maven:2.18.0:report
       - name: Upload reports and failure evidence
         if: always()
@@ -147,6 +149,7 @@ jobs:
     outputs:
       pages-artifact-name: ${{ steps.pages-artifact-name.outputs.name }}
     env:
+      MAVEN_ARGS: '-ntp -s .github/maven-settings.xml'
       TEST_RUN_ATTEMPT: ${{ needs.ui-tests.outputs.test-run-attempt }}
     permissions:
       contents: write
