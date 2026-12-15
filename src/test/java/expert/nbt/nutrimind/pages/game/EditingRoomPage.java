@@ -51,6 +51,15 @@ public final class EditingRoomPage extends BasePage {
         trainingMode(language).uncheck();
     }
 
+    public Locator newbieMode(Language language) {
+        return page().getByRole(AriaRole.CHECKBOX, new Page.GetByRoleOptions()
+                .setName(new UiText(language).text("app.status.txtNewbie")).setExact(true));
+    }
+
+    public void enableNewbieMode(Language language) {
+        newbieMode(language).check();
+    }
+
     private Locator quest(String name) {
         // Quest cards are non-semantic div elements; locate the card by its visible title.
         return page().getByText(name, new Page.GetByTextOptions().setExact(true))
