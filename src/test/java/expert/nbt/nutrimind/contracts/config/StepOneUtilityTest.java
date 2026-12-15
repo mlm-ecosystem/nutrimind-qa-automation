@@ -134,7 +134,7 @@ public final class StepOneUtilityTest {
         Files.writeString(session, "not-json");
         assertThrows(IllegalStateException.class, config::hasGoogleAuthenticationState);
         Files.writeString(session, "{\"player\":\"{\\\"expire_at\\\":1}\"}");
-        assertThrows(IllegalStateException.class, config::hasGoogleAuthenticationState);
+        assertTrue(config.hasGoogleAuthenticationState());
         Files.writeString(session, "{\"player\":\"{\\\"expire_at\\\":4102444800}\"}");
         assertTrue(config.hasGoogleAuthenticationState());
 

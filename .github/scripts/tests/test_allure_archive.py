@@ -101,33 +101,38 @@ class ArchiveTest(unittest.TestCase):
             self.assertIn(f"runs/{key}/", (restored / "index.html").read_text())
         self.assertEqual(len(json.loads((backup / "runs.json").read_text())), 2)
 
-    def test_public_results_allowlist_removes_sensitive_nested_content(self):
-        marker = "PRIVATE-MARKER-DO-NOT-PUBLISH"
-        source_result = {
-            "uuid": "safe-id", "name": "safe test", "status": "failed", "stage": "finished",
-            "historyId": "history", "labels": [
-                {"name": "feature", "value": "Smoke"},
-                {"name": "host", "value": marker},
-            ],
-            "statusDetails": {"message": marker, "trace": marker},
-            "parameters": [{"name": "password", "value": marker}],
-            "links": [{"url": f"https://example.test/?token={marker}"}],
-            "steps": [{"name": marker, "statusDetails": {"message": marker}}],
-            "attachments": [{"name": marker, "source": "screen.png", "type": "image/png"}],
+    def test_public_results_preserve_diagnostics_and_exclude_zip_on_both_passes(self):
+        result = {
+            "uuid": "test-id", "name": "failed test", "status": "failed",
+            "statusDetails": {"message": "Expected Save to be disabled"},
+            "steps": [{"name": "Open room", "attachments": [
+                {"name": "Console", "source": "console.log", "type": "text/plain"},
+                {"name": "Trace", "source": "trace.zip", "type": "application/zip"}]}],
+            "attachments": [{"name": "Screenshot", "source": "screen.png", "type": "image/png"},
+                            {"name": "Network", "source": "network.log", "type": "text/plain"}],
         }
-        (self.source / "test-result.json").write_text(json.dumps(source_result))
-        public = self.root / "public"
-        archive_module.public_results(self.source, public)
-        public_json = (public / "test-result.json").read_text()
-        self.assertNotIn(marker, public_json)
-        self.assertEqual(set(json.loads(public_json)),
-                         {"uuid", "name", "status", "stage", "historyId", "labels"})
-        self.assertTrue((self.source / "screen.png").exists())
-
-        report = self.root / "public-report"
-        report.mkdir()
-        (report / "index.html").write_text(public_json)
-        self.assertNotIn(marker, (report / "index.html").read_text())
+        (self.source / "test-result.json").write_text(json.dumps(result))
+        (self.source / "console.log").write_text("console message")
+        (self.source / "network.log").write_text("network error")
+        (self.source / "executor.json").write_text('{}')
+        (self.source / "history").mkdir()
+        first = self.root / "public"
+        second = self.root / "archive-input"
+        archive_module.public_results(self.source, first)
+        archive_module.public_results(first, second)
+        for target in (first, second):
+            actual = json.loads((target / "test-result.json").read_text())
+            self.assertEqual(actual["statusDetails"], result["statusDetails"])
+            self.assertEqual(actual["steps"][0]["name"], "Open room")
+            self.assertEqual([item["source"] for item in actual["steps"][0]["attachments"]], ["console.log"])
+            self.assertEqual(actual["attachments"], result["attachments"])
+            self.assertEqual((target / "screen.png").read_bytes(), b"screenshot")
+            self.assertEqual((target / "console.log").read_text(), "console message")
+            self.assertEqual((target / "network.log").read_text(), "network error")
+            self.assertFalse((target / "trace.zip").exists())
+            self.assertFalse((target / "history").exists())
+            self.assertFalse((target / "executor.json").exists())
+        self.assertTrue((self.source / "trace.zip").exists())
 
     def test_does_not_backfill_expired_current_or_other_branch_artifacts(self):
         records = [

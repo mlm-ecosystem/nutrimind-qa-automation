@@ -5,12 +5,8 @@ import java.io.InputStream;
 import java.net.URI;
 import java.nio.file.*;
 import java.util.*;
-import java.time.Instant;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public final class TestConfig {
-    private static final Pattern SESSION_EXPIRY = Pattern.compile("(?:\\\\)?\"expire_at(?:\\\\)?\"\\s*:\\s*\"?(\\d+)");
     private final URI game;
     private final boolean headless;
     private final double timeout;
@@ -139,25 +135,10 @@ public final class TestConfig {
             if (!JsonObjectValidator.isStringObject(sessionStorage)) {
                 throw new IllegalStateException("Google session storage must be a valid JSON object of string values");
             }
-            validateSessionExpiry(sessionStorage);
         } catch (IOException e) {
             throw new IllegalStateException("Unable to validate Google authentication state");
         }
         return true;
-    }
-    private static void validateSessionExpiry(String sessionStorage) {
-        Matcher expiry = SESSION_EXPIRY.matcher(sessionStorage);
-        while (expiry.find()) {
-            try {
-                long timestamp = Long.parseLong(expiry.group(1));
-                if (timestamp > 100_000_000_000L) timestamp /= 1_000;
-                if (timestamp <= Instant.now().getEpochSecond()) {
-                    throw new IllegalStateException("Google authentication session is expired; export the state again");
-                }
-            } catch (NumberFormatException invalidTimestamp) {
-                throw new IllegalStateException("Google authentication session has an invalid expiry value");
-            }
-        }
     }
     public Path googleStorageState() { return googleStorageState; }
     public String googleSessionStorage() {

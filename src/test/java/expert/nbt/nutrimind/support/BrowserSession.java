@@ -185,8 +185,11 @@ public final class BrowserSession implements AutoCloseable {
     private String networkLog() { return String.join(System.lineSeparator(), networkLogs); }
     private void restoreSessionStorage(BrowserContext target, String sessionStorageJson) {
         target.addInitScript("(state => {"
-                + "if (location.hostname.endsWith('nbt.expert')) {"
-                + "for (const [key, value] of Object.entries(state)) sessionStorage.setItem(key, value);"
+                + "if (location.hostname.endsWith('nbt.expert') && !sessionStorage.getItem('__nutrimind_state_restored')) {"
+                + "for (const [key, value] of Object.entries(state)) {"
+                + "if (sessionStorage.getItem(key) === null) sessionStorage.setItem(key, value);"
+                + "}"
+                + "sessionStorage.setItem('__nutrimind_state_restored', '1');"
                 + "}})(" + sessionStorageJson + ")");
     }
     public void protect() {

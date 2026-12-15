@@ -20,32 +20,22 @@ def read_json(path, fallback):
     return json.loads(path.read_text()) if path.exists() else fallback
 
 
-PUBLIC_RESULT_FIELDS = {
-    "uuid", "historyId", "testCaseId", "name", "fullName", "status", "stage", "start", "stop",
-}
-PUBLIC_LABEL_NAMES = {
-    "framework", "language", "package", "testClass", "testMethod", "parentSuite", "suite", "subSuite",
-    "epic", "feature", "story", "severity", "tag",
-}
-
-
-def public_result(result):
-    if not isinstance(result, dict):
-        raise ValueError("Allure result must be a JSON object")
-    sanitized = {field: result[field] for field in PUBLIC_RESULT_FIELDS if field in result}
-    labels = result.get("labels", [])
-    if not isinstance(labels, list):
-        raise ValueError("Allure result labels must be a list")
-    safe_labels = [
-        {"name": label["name"], "value": label["value"]}
-        for label in labels
-        if isinstance(label, dict)
-        and label.get("name") in PUBLIC_LABEL_NAMES
-        and isinstance(label.get("value"), str)
-    ]
-    if safe_labels:
-        sanitized["labels"] = safe_labels
-    return sanitized
+def sanitize(value, excluded):
+    if isinstance(value, dict):
+        if "attachments" in value:
+            kept = []
+            for attachment in value["attachments"]:
+                source = attachment.get("source", "")
+                if attachment.get("type") == "application/zip" or source.lower().endswith(".zip"):
+                    excluded.add(source)
+                else:
+                    kept.append(attachment)
+            value["attachments"] = kept
+        for child in value.values():
+            sanitize(child, excluded)
+    elif isinstance(value, list):
+        for child in value:
+            sanitize(child, excluded)
 
 
 def public_results(source, target):
@@ -54,10 +44,17 @@ def public_results(source, target):
         raise ValueError(f"No test results in {source}")
     if target.exists():
         shutil.rmtree(target)
-    target.mkdir(parents=True)
-    for path in result_paths:
-        result = public_result(json.loads(path.read_text()))
-        (target / path.name).write_text(json.dumps(result, ensure_ascii=False))
+    shutil.copytree(source, target)
+    excluded = set()
+    for path in target.glob("*.json"):
+        result = json.loads(path.read_text(encoding="utf-8"))
+        sanitize(result, excluded)
+        path.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    for path in target.iterdir():
+        if path.is_file() and (path.name in excluded or path.suffix.lower() == ".zip"):
+            path.unlink()
+    shutil.rmtree(target / "history", ignore_errors=True)
+    (target / "executor.json").unlink(missing_ok=True)
 
 
 def generate(source, report):

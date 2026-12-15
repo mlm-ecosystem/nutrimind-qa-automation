@@ -149,7 +149,7 @@ The repository and GitHub plan must support Pages. If branch rules are configure
 The `deploy-report` job requires `contents: write`, `actions: read`, `pages: write`, and `id-token: write`;
 these permissions are defined in the workflow. Reports are published from `main`, including runs with failed tests.
 The `ui-test-results` artifact is retained for 7 days and contains full reports and diagnostics.
-The public report excludes ZIP traces containing session data. Credential-bearing sessions produce no screenshots or traces, including in private artifacts.
+The public report includes test errors, steps, screenshots and text logs. ZIP traces are excluded. Screenshots mask password and E-mail fields, and logs are redacted; other page content can still appear in the public report.
 
 ## Allure archive
 
