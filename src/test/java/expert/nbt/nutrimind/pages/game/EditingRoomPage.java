@@ -9,6 +9,8 @@ import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.WaitForSelectorState;
 import expert.nbt.nutrimind.config.TestConfig;
+import expert.nbt.nutrimind.i18n.Language;
+import expert.nbt.nutrimind.i18n.UiText;
 import java.net.URI;
 import java.util.regex.Pattern;
 
@@ -38,6 +40,15 @@ public final class EditingRoomPage extends BasePage {
     public Locator saveButton() {
         return page().getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Save").setExact(true));
+    }
+
+    public Locator trainingMode(Language language) {
+        return page().getByRole(AriaRole.CHECKBOX, new Page.GetByRoleOptions()
+                .setName(new UiText(language).text("app.status.txtTrainingMode")).setExact(true));
+    }
+
+    public void disableTrainingMode(Language language) {
+        trainingMode(language).uncheck();
     }
 
     private Locator quest(String name) {

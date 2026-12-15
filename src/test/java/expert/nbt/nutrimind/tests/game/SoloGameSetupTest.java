@@ -11,6 +11,7 @@ import expert.nbt.nutrimind.i18n.Language;
 import expert.nbt.nutrimind.support.UiAssertions;
 import io.qameta.allure.*;
 import org.testng.annotations.Test;
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 @Epic("NutriMind")
 @Feature("Smoke")
@@ -81,5 +82,14 @@ public final class SoloGameSetupTest extends BaseTest {
         room.selectPlayerGender("Male");
         UiAssertions.visible(room.selectedPlayerGender("Male"), "Male is selected");
         UiAssertions.hidden(room.selectedPlayerGender("Female"), "Female is no longer selected");
+    }
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 64: Проверка состояния режима обучения по умолчанию и его отключения")
+    public void disableTrainingModeInSoloQuest(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        assertThat(room.trainingMode(Language.EN)).isChecked();
+        room.disableTrainingMode(Language.EN);
+        assertThat(room.trainingMode(Language.EN)).not().isChecked();
     }
 }
