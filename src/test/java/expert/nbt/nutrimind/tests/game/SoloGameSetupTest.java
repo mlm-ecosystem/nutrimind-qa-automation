@@ -69,4 +69,17 @@ public final class SoloGameSetupTest extends BaseTest {
         UiAssertions.visible(returned.gameOption("app.stenOne.txtTeams"), "Play in a team is displayed after returning");
     }
 
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 63: Выбор и изменение пола игрока в одиночной игре типа «Квест»")
+    public void changePlayerGenderInSoloQuest(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        UiAssertions.visible(room.playerGender("Female"), "Female is displayed");
+        UiAssertions.visible(room.playerGender("Male"), "Male is displayed");
+        room.selectPlayerGender("Female");
+        UiAssertions.visible(room.selectedPlayerGender("Female"), "Female is selected");
+        room.selectPlayerGender("Male");
+        UiAssertions.visible(room.selectedPlayerGender("Male"), "Male is selected");
+        UiAssertions.hidden(room.selectedPlayerGender("Female"), "Female is no longer selected");
+    }
 }

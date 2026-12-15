@@ -62,6 +62,21 @@ public final class EditingRoomPage extends BasePage {
                 .locator(".item-gender.selected");
     }
 
+    public Locator playerGender(String name) {
+        return page().locator("app-tmp-wt-player-info .gender-select").first()
+                .locator(".item-gender")
+                .filter(new Locator.FilterOptions().setHas(
+                        page().getByText(name, new Page.GetByTextOptions().setExact(true))));
+    }
+
+    public Locator selectedPlayerGender(String name) {
+        return playerGender(name).and(page().locator(".item-gender.selected"));
+    }
+
+    public void selectPlayerGender(String name) {
+        playerGender(name).click();
+    }
+
     private Locator selectedDifficultyLevel() {
         return page().locator("app-tmp-wt-player-info .gender-select").last()
                 .locator(".item-gender.selected");
