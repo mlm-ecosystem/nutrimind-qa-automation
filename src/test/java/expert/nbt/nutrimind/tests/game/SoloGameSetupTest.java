@@ -145,4 +145,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 69: Обновление цели и описания цели при выборе игры «Дефициты и насыщение»")
+    public void updateGoalForDeficienciesAndRestoration(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Deficiencies and restoration", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Deficiencies and restoration");
+        UiAssertions.visible(room.selectedQuest("Deficiencies and restoration"), "Deficiencies and restoration is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Restore nutrient balance so the body no longer operates in a constant state of shortage.",
+                "the goal matches Deficiencies and restoration");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You build a nutritional support system that ensures vitamins, minerals, and essential compounds are properly absorbed so energy, mood, and overall well being remain stable and consistent.",
+                "the goal description matches Deficiencies and restoration");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
