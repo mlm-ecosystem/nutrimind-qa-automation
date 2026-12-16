@@ -112,4 +112,16 @@ public final class SoloGameSetupTest extends BaseTest {
         room.disableMentorMode(Language.EN);
         assertThat(room.mentorMode(Language.EN)).not().isChecked();
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 67: Отображение подсказки для выбора уровня сложности")
+    public void showDifficultyLevelTooltip(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.hoverDifficultyInfo(Language.EN);
+        UiAssertions.visible(room.difficultyTooltip(Language.EN), "the difficulty level tooltip is displayed");
+        UiAssertions.text(room.difficultyTooltip(Language.EN),
+                "You can start a new level or return to a completed one.",
+                "the difficulty level tooltip explains the available levels");
+    }
 }
