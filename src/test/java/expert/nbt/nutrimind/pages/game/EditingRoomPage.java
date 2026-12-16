@@ -69,6 +69,18 @@ public final class EditingRoomPage extends BasePage {
         mentorMode(language).uncheck();
     }
 
+    public void hoverDifficultyInfo(Language language) {
+        page().getByText(new UiText(language).text("app.playerForm.txtLevel"),
+                        new Page.GetByTextOptions().setExact(true))
+                .locator("..").locator("[appclickabletooltip]").hover();
+    }
+
+    public Locator difficultyTooltip(Language language) {
+        return page().getByText(new UiText(language).text("app.playerForm.txtInfoLevel"),
+                        new Page.GetByTextOptions().setExact(true))
+                .filter(new Locator.FilterOptions().setVisible(true));
+    }
+
     private Locator quest(String name) {
         // Quest cards are non-semantic div elements; locate the card by its visible title.
         return page().getByText(name, new Page.GetByTextOptions().setExact(true))
