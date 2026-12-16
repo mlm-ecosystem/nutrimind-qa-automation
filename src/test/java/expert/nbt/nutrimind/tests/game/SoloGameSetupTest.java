@@ -102,4 +102,14 @@ public final class SoloGameSetupTest extends BaseTest {
         room.enableNewbieMode(Language.EN);
         assertThat(room.newbieMode(Language.EN)).isChecked();
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 66: Проверка состояния флажка «Наставник» по умолчанию и его отключения")
+    public void disableMentorModeInSoloQuest(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        assertThat(room.mentorMode(Language.EN)).isChecked();
+        room.disableMentorMode(Language.EN);
+        assertThat(room.mentorMode(Language.EN)).not().isChecked();
+    }
 }

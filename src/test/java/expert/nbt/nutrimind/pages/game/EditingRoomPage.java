@@ -60,6 +60,15 @@ public final class EditingRoomPage extends BasePage {
         newbieMode(language).check();
     }
 
+    public Locator mentorMode(Language language) {
+        return page().getByRole(AriaRole.CHECKBOX, new Page.GetByRoleOptions()
+                .setName(new UiText(language).text("app.stenOne.txtMentor")).setExact(true));
+    }
+
+    public void disableMentorMode(Language language) {
+        mentorMode(language).uncheck();
+    }
+
     private Locator quest(String name) {
         // Quest cards are non-semantic div elements; locate the card by its visible title.
         return page().getByText(name, new Page.GetByTextOptions().setExact(true))
