@@ -88,8 +88,24 @@ public final class EditingRoomPage extends BasePage {
                 .filter(new Locator.FilterOptions().setVisible(true));
     }
 
-    private Locator selectedQuest(String name) {
+    public Locator selectedQuest(String name) {
         return quest(name).and(page().locator(".item-rq.selected"));
+    }
+
+    public Locator goal(Language language) {
+        return page().getByText(new UiText(language).text("app.targets.txtTilte"),
+                        new Page.GetByTextOptions().setExact(true))
+                .locator("..").locator("..").locator(".description");
+    }
+
+    public Locator goalDescription(Language language) {
+        return page().getByText(new UiText(language).text("app.targets.txtDescription"),
+                        new Page.GetByTextOptions().setExact(true))
+                .locator("..").locator("..").locator(".description");
+    }
+
+    public void ensureDifferentQuestSelected(String target, String alternative) {
+        if (selectedQuest(target).isVisible()) selectQuest(alternative);
     }
 
     private Locator difficultyLevelOptions() {

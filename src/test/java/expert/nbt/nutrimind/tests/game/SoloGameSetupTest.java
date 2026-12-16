@@ -12,6 +12,7 @@ import expert.nbt.nutrimind.support.UiAssertions;
 import io.qameta.allure.*;
 import org.testng.annotations.Test;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.testng.Assert.assertNotEquals;
 
 @Epic("NutriMind")
 @Feature("Smoke")
@@ -123,5 +124,25 @@ public final class SoloGameSetupTest extends BaseTest {
         UiAssertions.text(room.difficultyTooltip(Language.EN),
                 "You can start a new level or return to a completed one.",
                 "the difficulty level tooltip explains the available levels");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 68: Обновление цели и описания цели при выборе игры «Антиоксиданты и молодость»")
+    public void updateGoalForAntioxidantsAndYouth(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Antioxidants and youth", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Antioxidants and youth");
+        UiAssertions.visible(room.selectedQuest("Antioxidants and youth"), "Antioxidants and youth is selected");
+        UiAssertions.text(room.goal(Language.EN), "Support long term cellular resilience and adaptability under daily stress.",
+                "the goal matches Antioxidants and youth");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You enhance cellular protection against daily damage so energy is preserved, skin appears healthier, and recovery from stress and fatigue becomes faster and more stable.",
+                "the goal description matches Antioxidants and youth");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
     }
 }
