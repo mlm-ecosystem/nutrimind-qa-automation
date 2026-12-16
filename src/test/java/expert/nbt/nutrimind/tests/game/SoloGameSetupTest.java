@@ -166,4 +166,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 70: Обновление цели и описания цели при выборе игры «Сердце и сосуды»")
+    public void updateGoalForHeartAndBloodVessels(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Heart and blood vessels", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Heart and blood vessels");
+        UiAssertions.visible(room.selectedQuest("Heart and blood vessels"), "Heart and blood vessels is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Support the heart and blood vessels so that they function reliably and remain resilient under daily stress.",
+                "the goal matches Heart and blood vessels");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You strengthen the cardiovascular system as a foundation of resilience so it can return the body to balance more quickly after physical strain and daily stress fluctuations.",
+                "the goal description matches Heart and blood vessels");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
