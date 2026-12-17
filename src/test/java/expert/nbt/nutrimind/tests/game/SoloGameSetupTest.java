@@ -229,4 +229,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 73: Обновление цели и описания цели при выборе игры «Митохондрии и энергия»")
+    public void updateGoalForMitochondriaAndEnergy(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Mitochondria and energy", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Mitochondria and energy");
+        UiAssertions.visible(room.selectedQuest("Mitochondria and energy"), "Mitochondria and energy is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Build consistent cellular energy independent of stimulants or short term factors.",
+                "the goal matches Mitochondria and energy");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You optimize mitochondrial function so energy production remains steady throughout the day, stress is tolerated more effectively, and fatigue does not accumulate even in a fast paced urban rhythm.",
+                "the goal description matches Mitochondria and energy");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
