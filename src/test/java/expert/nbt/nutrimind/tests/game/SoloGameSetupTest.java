@@ -187,4 +187,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 71: Обновление цели и описания цели при выборе игры «Сексуальная энергия»")
+    public void updateGoalForSexualVitality(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Sexual vitality", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Sexual vitality");
+        UiAssertions.visible(room.selectedQuest("Sexual vitality"), "Sexual vitality is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Stabilize sexual vitality so it becomes a consistent and integrated part of life rather than a rare or unpredictable state.",
+                "the goal matches Sexual vitality");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You support the body so desire, arousal, and endurance arise naturally and remain stable even under stress, fatigue, and the fast pace of urban life.",
+                "the goal description matches Sexual vitality");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
