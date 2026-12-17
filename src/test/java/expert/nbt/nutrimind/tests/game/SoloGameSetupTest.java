@@ -271,4 +271,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 75: Обновление цели и описания цели при выборе игры «Иммунитет и защита»")
+    public void updateGoalForImmuneSystemAndDefense(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Immune system and defense", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Immune system and defense");
+        UiAssertions.visible(room.selectedQuest("Immune system and defense"), "Immune system and defense is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Reinforce immune function so it serves as a reliable system of protection rather than a source of recurring fatigue and imbalance.",
+                "the goal matches Immune system and defense");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You learn to support immune function so it works calmly and consistently without extreme reactions, frequent breakdowns, or exhaustion. The system shifts the focus from temporary immune boosting to sustained internal protection, allowing the body to recover faster and handle stress more effectively.",
+                "the goal description matches Immune system and defense");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
