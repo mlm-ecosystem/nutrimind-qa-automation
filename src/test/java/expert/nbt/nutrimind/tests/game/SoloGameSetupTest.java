@@ -250,4 +250,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 74: Обновление цели и описания цели при выборе игры «Сон и восстановление»")
+    public void updateGoalForSleepAndRecovery(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Sleep and recovery", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Sleep and recovery");
+        UiAssertions.visible(room.selectedQuest("Sleep and recovery"), "Sleep and recovery is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Establish sleep as a reliable source of restoration and energy renewal rather than simply time spent between one day and the next.",
+                "the goal matches Sleep and recovery");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You regulate sleep as a central recovery process so the brain clears waste overnight, cells reset, stress levels decrease, and mornings begin with clarity, stability, and sufficient internal resources.",
+                "the goal description matches Sleep and recovery");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }

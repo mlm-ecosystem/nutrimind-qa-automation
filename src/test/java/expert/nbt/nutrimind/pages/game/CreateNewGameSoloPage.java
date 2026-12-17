@@ -9,10 +9,15 @@ import expert.nbt.nutrimind.config.TestConfig;
 import expert.nbt.nutrimind.i18n.Language;
 import expert.nbt.nutrimind.i18n.UiText;
 import expert.nbt.nutrimind.support.RoomCleanup;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("resource")
 public final class CreateNewGameSoloPage extends BasePage {
+    private static final ReentrantLock CREATION_LOCK = new ReentrantLock(true);
+    private static final long MIN_CREATION_INTERVAL_NANOS = TimeUnit.MILLISECONDS.toNanos(1100);
+    private static long lastCreationNanos;
     private final Runnable privacy;
     private final Language language;
     private final UiText text;
@@ -55,10 +60,27 @@ public final class CreateNewGameSoloPage extends BasePage {
     public EditingRoomPage createGame() {
         EditingRoomPage room = new EditingRoomPage(page(), routes(), privacy);
         RoomCleanup.RoomRegistration registration = RoomCleanup.prepareRoomCreation(page(), room::cancelIfStillEditing);
-        createRoom(createButton());
+        createSoloRoom();
         page().waitForCondition(() -> !page().url().contains("/create-game;view=one-player"));
         registration.created();
         room.waitUntilReady();
         return room;
+    }
+
+    private void createSoloRoom() {
+        CREATION_LOCK.lock();
+        try {
+            if (lastCreationNanos != 0) {
+                long remaining = MIN_CREATION_INTERVAL_NANOS - (System.nanoTime() - lastCreationNanos);
+                if (remaining > 0) TimeUnit.NANOSECONDS.sleep(remaining);
+            }
+            lastCreationNanos = System.nanoTime();
+            createRoom(createButton());
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while waiting to create a solo room", interrupted);
+        } finally {
+            CREATION_LOCK.unlock();
+        }
     }
 }
