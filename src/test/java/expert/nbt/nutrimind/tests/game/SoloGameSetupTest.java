@@ -208,4 +208,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 72: Обновление цели и описания цели при выборе игры «Вода и минералы»")
+    public void updateGoalForWaterAndMinerals(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Water and minerals", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Water and minerals");
+        UiAssertions.visible(room.selectedQuest("Water and minerals"), "Water and minerals is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Establish hydration and mineral balance as the foundation of steady energy and nervous system stability.",
+                "the goal matches Water and minerals");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You optimize hydration and mineral balance as a core regulatory system so water truly hydrates, minerals reach the cells, and metabolism, blood pressure, energy, and mood remain steady even in an urban environment.",
+                "the goal description matches Water and minerals");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
