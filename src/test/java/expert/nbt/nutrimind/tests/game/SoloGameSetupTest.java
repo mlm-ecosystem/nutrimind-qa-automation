@@ -313,4 +313,151 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 77: Обновление цели и описания цели при выборе игры «Лимфа и очищение»")
+    public void updateGoalForLymphaticSystemAndDetoxification(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Lymphatic system and detoxification", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Lymphatic system and detoxification");
+        UiAssertions.visible(room.selectedQuest("Lymphatic system and detoxification"), "Lymphatic system and detoxification is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Support efficient elimination processes to reduce heaviness and fluid retention.",
+                "the goal matches Lymphatic system and detoxification");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You regulate the lymphatic system so excess fluid and metabolic waste do not stagnate but are eliminated through movement, breathing, bowel function, and restorative sleep.",
+                "the goal description matches Lymphatic system and detoxification");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 78: Обновление цели и описания цели при выборе игры «Зрение и глаза»")
+    public void updateGoalForVisionAndEyeHealth(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Vision and eye health", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Vision and eye health");
+        UiAssertions.visible(room.selectedQuest("Vision and eye health"), "Vision and eye health is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Promote visual stability and comfort despite fatigue, screen exposure, and chronic overload.",
+                "the goal matches Vision and eye health");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You help your eyes tolerate screen exposure, blue light, and stress more comfortably so they recover faster, tire less easily, and maintain focus without tension, dryness, or discomfort.",
+                "the goal description matches Vision and eye health");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 79: Обновление цели и описания цели при выборе игры «Стресс и адаптация»")
+    public void updateGoalForStressAndAdaptation(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Stress and adaptation", "Vision and eye health");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Stress and adaptation");
+        UiAssertions.visible(room.selectedQuest("Stress and adaptation"), "Stress and adaptation is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Train the body to respond to stress calmly and recover effectively.",
+                "the goal matches Stress and adaptation");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You retrain the nervous system to move out of constant tension so it can activate when needed and relax after demand. Stress no longer accumulates daily or drain energy reserves.",
+                "the goal description matches Stress and adaptation");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 80: Обновление цели и описания цели при выборе игры «Энергия и ресурс»")
+    public void updateGoalForEnergyAndResilience(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Energy and resilience", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Energy and resilience");
+        UiAssertions.visible(room.selectedQuest("Energy and resilience"), "Energy and resilience is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Build energy that remains steady and manageable rather than dependent on unpredictable external factors.",
+                "the goal matches Energy and resilience");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You learn to restore energy during the day and preserve it without sharp crashes so mental clarity remains, physical exhaustion decreases, and recovery happens naturally rather than through constant fatigue.",
+                "the goal description matches Energy and resilience");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 81: Обновление цели и описания цели при выборе игры «Лёгкие и кислород»")
+    public void updateGoalForLungsAndOxygen(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Lungs and oxygen", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Lungs and oxygen");
+        UiAssertions.visible(room.selectedQuest("Lungs and oxygen"), "Lungs and oxygen is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Make breathing a steady source of energy instead of a hidden cause of fatigue.",
+                "the goal matches Lungs and oxygen");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You help the body use oxygen more efficiently from inhalation to the tissue level so energy increases, stress becomes easier to tolerate, and recovery accelerates.",
+                "the goal description matches Lungs and oxygen");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 82: Обновление цели и описания цели при выборе игры «Нервы и эмоции»")
+    public void updateGoalForNervousSystemAndEmotions(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Nervous system and emotions", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Nervous system and emotions");
+        UiAssertions.visible(room.selectedQuest("Nervous system and emotions"), "Nervous system and emotions is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Stabilize the nervous system so that emotions don't disrupt overall balance.",
+                "the goal matches Nervous system and emotions");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You regulate the nervous system so mood and general state are less influenced by stress, noise, and fatigue, allowing greater calm, clarity, and stability throughout the day.",
+                "the goal description matches Nervous system and emotions");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 83: Обновление цели и описания цели при выборе игры «Почки и водный баланс»")
+    public void updateGoalForKidneysAndFluidBalance(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Kidneys and fluid balance", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Kidneys and fluid balance");
+        UiAssertions.visible(room.selectedQuest("Kidneys and fluid balance"), "Kidneys and fluid balance is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Promote stable kidney function to maintain effective filtration and fluid regulation.",
+                "the goal matches Kidneys and fluid balance");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You regulate kidney function and fluid balance so filtration, detoxification, and fluid distribution occur smoothly and consistently without overload, even under stress, dehydration risk, and environmental burden.",
+                "the goal description matches Kidneys and fluid balance");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
