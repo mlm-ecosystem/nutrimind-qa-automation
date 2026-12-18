@@ -292,4 +292,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 76: Обновление цели и описания цели при выборе игры «Память и внимание»")
+    public void updateGoalForMemoryAndFocus(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Memory and focus", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Memory and focus");
+        UiAssertions.visible(room.selectedQuest("Memory and focus"), "Memory and focus is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Strengthen memory and attention so they remain reliable even under high workload and intensive learning.",
+                "the goal matches Memory and focus");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You support balanced brain function so concentration, memory, and learning remain steady even during periods of intensive mental work.",
+                "the goal description matches Memory and focus");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
