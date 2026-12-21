@@ -502,4 +502,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 86: Обновление цели и описания цели при выборе игры «Печень и детокс»")
+    public void updateGoalForLiverAndDetoxification(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Liver and detoxification", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Liver and detoxification");
+        UiAssertions.visible(room.selectedQuest("Liver and detoxification"), "Liver and detoxification is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Support the liver in managing daily demands efficiently and without systemic strain.",
+                "the goal matches Liver and detoxification");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You support the liver in processing and eliminating excess substances so toxins, stress byproducts, and metabolic waste do not accumulate. As a result, heaviness decreases, energy stabilizes, and recovery after meals, stress, and daily urban load becomes easier.",
+                "the goal description matches Liver and detoxification");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
