@@ -523,4 +523,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 87: Обновление цели и описания цели при выборе игры «Кожа, волосы, ногти»")
+    public void updateGoalForSkinHairAndNails(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Skin, hair, and nails", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Skin, hair, and nails");
+        UiAssertions.visible(room.selectedQuest("Skin, hair, and nails"), "Skin, hair, and nails is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Make the skin, hair, and nails strong and resilient so their condition and appearance don't depend on stress or nutrient deficiencies.",
+                "the goal matches Skin, hair, and nails");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You improve internal nourishment and protection of skin, hair, and nails so they receive sufficient resources for growth and renewal. As a result, their appearance is less affected by pollution, fatigue, and overload, and tissues become stronger and more resilient.",
+                "the goal description matches Skin, hair, and nails");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
