@@ -586,4 +586,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 90: Обновление цели и описания цели при выборе игры «Гормоны и обмен»")
+    public void updateGoalForHormonesAndMetabolism(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Hormones and metabolism", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Hormones and metabolism");
+        UiAssertions.visible(room.selectedQuest("Hormones and metabolism"), "Hormones and metabolism is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Regulate hormones and metabolism so the body functions steadily instead of breaking down under strain.",
+                "the goal matches Hormones and metabolism");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You restore balance in hormonal and metabolic systems so energy remains stable, appetite and weight do not fluctuate unpredictably, and stress does not trigger overeating, excess weight gain, or chronic fatigue.",
+                "the goal description matches Hormones and metabolism");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
