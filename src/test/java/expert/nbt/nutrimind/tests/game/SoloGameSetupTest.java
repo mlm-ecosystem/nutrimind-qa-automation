@@ -481,4 +481,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 85: Обновление цели и описания цели при выборе игры «ЖКТ и микробиом»")
+    public void updateGoalForGastrointestinalTractAndMicrobiome(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Gastrointestinal tract and microbiome", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Gastrointestinal tract and microbiome");
+        UiAssertions.visible(room.selectedQuest("Gastrointestinal tract and microbiome"), "Gastrointestinal tract and microbiome is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Strengthen gastrointestinal and microbiome function so they become a dependable foundation for well being and sustainable energy.",
+                "the goal matches Gastrointestinal tract and microbiome");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You restore balance in the gut and microbiome function so food is properly absorbed, the stomach remains comfortable, and energy, mood, and appetite stay steady and predictable.",
+                "the goal description matches Gastrointestinal tract and microbiome");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
