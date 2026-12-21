@@ -545,7 +545,28 @@ public final class SoloGameSetupTest extends BaseTest {
                 "The goal description changes after selecting the quest");
     }
 
-    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 88: Обновление цели и описания цели при выборе игры «Репродуктивное здоровье и гормоны»")
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 88: Обновление цели и описания цели при выборе игры «Город и питание»")
+    public void updateGoalForUrbanLivingAndNutrition(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Urban living and nutrition", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Urban living and nutrition");
+        UiAssertions.visible(room.selectedQuest("Urban living and nutrition"), "Urban living and nutrition is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Reduce the burden of modern urban environment and diet and restore the body’s capacity for recovery.",
+                "the goal matches Urban living and nutrition");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You adjust nutrition and nutrient support so the body can better handle excess sugar, processed foods, and environmental toxins, while the liver, skin, gut, and immune system operate in protection and renewal mode rather than chronic overload.",
+                "the goal description matches Urban living and nutrition");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 89: Обновление цели и описания цели при выборе игры «Репродукция и гормоны»")
     public void updateGoalForReproductiveHealthAndHormones(Credentials user) {
         CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
         soloGame.selectGameType("QUEST");
