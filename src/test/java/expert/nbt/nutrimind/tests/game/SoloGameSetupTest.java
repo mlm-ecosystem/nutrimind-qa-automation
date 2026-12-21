@@ -544,4 +544,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 88: Обновление цели и описания цели при выборе игры «Репродуктивное здоровье и гормоны»")
+    public void updateGoalForReproductiveHealthAndHormones(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Reproductive health and hormones", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Reproductive health and hormones");
+        UiAssertions.visible(room.selectedQuest("Reproductive health and hormones"), "Reproductive health and hormones is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Balance the hormonal system so it remains stable rather than becoming a source of repeated disruption.",
+                "the goal matches Reproductive health and hormones");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You regulate hormonal function so hormones work in coordination, support reproductive health, stabilize mood and energy levels, and help the body recover smoothly without sharp fluctuations.",
+                "the goal description matches Reproductive health and hormones");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
