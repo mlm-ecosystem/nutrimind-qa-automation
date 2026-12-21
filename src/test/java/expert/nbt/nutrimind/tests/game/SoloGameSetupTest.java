@@ -460,4 +460,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 84: Обновление цели и описания цели при выборе игры «Суставы и движение»")
+    public void updateGoalForJointsAndMobility(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Joints and mobility", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Joints and mobility");
+        UiAssertions.visible(room.selectedQuest("Joints and mobility"), "Joints and mobility is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Promote smooth movement and recovery to maintain joint comfort and flexibility.",
+                "the goal matches Joints and mobility");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You support joint tissue as a living, renewing structure by reducing low grade inflammation and oxidative stress, providing building blocks for cartilage and ligaments, and creating conditions where movement feels easier and recovery more consistent.",
+                "the goal description matches Joints and mobility");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
