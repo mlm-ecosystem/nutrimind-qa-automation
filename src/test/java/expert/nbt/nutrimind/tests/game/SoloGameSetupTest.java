@@ -607,4 +607,25 @@ public final class SoloGameSetupTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 91: Обновление цели и описания цели при выборе игры «Защита от экоугроз»")
+    public void updateGoalForProtectionFromEnvironmentalStressors(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage room = soloGame.createGame();
+        room.ensureDifferentQuestSelected("Protection from environmental stressors", "Stress and adaptation");
+        String previousGoal = room.goal(Language.EN).innerText();
+        String previousDescription = room.goalDescription(Language.EN).innerText();
+        room.selectQuest("Protection from environmental stressors");
+        UiAssertions.visible(room.selectedQuest("Protection from environmental stressors"), "Protection from environmental stressors is selected");
+        UiAssertions.text(room.goal(Language.EN),
+                "Strengthen the body’s ability to manage environmental stress while preserving clarity and energy.",
+                "the goal matches Protection from environmental stressors");
+        UiAssertions.text(room.goalDescription(Language.EN),
+                "You strengthen protective systems so toxins, polluted air, and urban stress have less impact on well being, mood, and energy, allowing recovery to happen more efficiently in daily life.",
+                "the goal description matches Protection from environmental stressors");
+        assertNotEquals(room.goal(Language.EN).innerText(), previousGoal, "The goal changes after selecting the quest");
+        assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
+                "The goal description changes after selecting the quest");
+    }
 }
