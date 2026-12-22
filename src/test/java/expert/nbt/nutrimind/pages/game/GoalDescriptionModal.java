@@ -47,6 +47,12 @@ public final class GoalDescriptionModal extends BasePage {
         return ready(new GameBoardPage(page(), routes(), privacy));
     }
 
+    public WaitingForPlayersPage closeWithGotItToPreparingGame() {
+        gotItButton().click();
+        dialog.waitUntilClosed();
+        return ready(new WaitingForPlayersPage(page(), routes(), privacy));
+    }
+
     public GameBoardPage closeWithX() {
         closeButton().click();
         dialog.waitUntilClosed();

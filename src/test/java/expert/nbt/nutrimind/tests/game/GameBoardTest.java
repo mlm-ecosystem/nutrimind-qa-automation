@@ -15,7 +15,6 @@ import expert.nbt.nutrimind.i18n.Language;
 import expert.nbt.nutrimind.support.UiAssertions;
 import io.qameta.allure.*;
 import org.testng.annotations.Test;
-import static org.testng.Assert.*;
 
 @Epic("NutriMind")
 @Feature("Smoke")
@@ -131,6 +130,21 @@ public final class GameBoardTest extends BaseTest {
         WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
         GoalDescriptionModal goalDescription = waitingForPlayers.openGoalDescription();
         WaitingForPlayersPage preparingAfterClosingModal = goalDescription.closeWithXToPreparingGame();
+        UiAssertions.visible(preparingAfterClosingModal.preparingDescription(),
+                "the Preparing for the game screen is displayed after closing the modal");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 93: Закрытие модального окна Описание цели на экране игры с помощью кнопки Понятно")
+    public void closeGoalDescriptionModalWithGotItOnPreparingScreen(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage editingRoom = soloGame.createGame();
+        editingRoom.selectQuest("Stress and adaptation");
+        editingRoom.enterPlayerName("Player One");
+        editingRoom.selectDifficultyLevelOne();
+        WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
+        GoalDescriptionModal goalDescription = waitingForPlayers.openGoalDescription();
+        WaitingForPlayersPage preparingAfterClosingModal = goalDescription.closeWithGotItToPreparingGame();
         UiAssertions.visible(preparingAfterClosingModal.preparingDescription(),
                 "the Preparing for the game screen is displayed after closing the modal");
     }
