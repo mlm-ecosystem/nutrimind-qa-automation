@@ -148,4 +148,23 @@ public final class GameBoardTest extends BaseTest {
         UiAssertions.visible(preparingAfterClosingModal.preparingDescription(),
                 "the Preparing for the game screen is displayed after closing the modal");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 94: Отображение модального окна Описание цели")
+    public void openGoalDescriptionModalOnPreparingScreen(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage editingRoom = soloGame.createGame();
+        editingRoom.selectQuest("Stress and adaptation");
+        editingRoom.enterPlayerName("Player One");
+        editingRoom.selectDifficultyLevelOne();
+        WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
+        GoalDescriptionModal goalDescription = waitingForPlayers.openGoalDescription();
+        UiAssertions.text(goalDescription.title(), "Goal description",
+                "the Goal description modal title is displayed");
+        UiAssertions.visible(goalDescription.description(),
+                "the goal description subtitle is displayed");
+        UiAssertions.visible(goalDescription.gotItButton(), "the Got it button is displayed");
+        UiAssertions.visible(goalDescription.closeButton(), "the close button is displayed");
+        goalDescription.closeWithGotItToPreparingGame();
+    }
 }
