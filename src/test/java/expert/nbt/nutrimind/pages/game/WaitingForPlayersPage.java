@@ -33,6 +33,16 @@ public final class WaitingForPlayersPage extends BasePage {
         return page().getByText("Preparing for the game", new Page.GetByTextOptions().setExact(true));
     }
 
+    public Locator goalDetailsLink() {
+        return page().getByText("More", new Page.GetByTextOptions().setExact(true))
+                .filter(new Locator.FilterOptions().setVisible(true));
+    }
+
+    public GoalDescriptionModal openGoalDescription() {
+        goalDetailsLink().click();
+        return ready(new GoalDescriptionModal(page(), routes(), privacy));
+    }
+
     public ShareTheGameModal openShareTheGame() {
         page().getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Share the game").setExact(true)).click();

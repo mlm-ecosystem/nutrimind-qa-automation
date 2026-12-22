@@ -54,7 +54,7 @@ public final class GameBoardTest extends BaseTest {
         goalDescription.close().openQuitGame().confirm();
     }
 
-    @Test(groups = "smoke", dataProvider = "secondaryUser", description = "Smoke - 34: Закрытие модального окна Описание цели на экране игры")
+    @Test(groups = "smoke", dataProvider = "secondaryUser", description = "Smoke - 34: Закрытие модального окна Описание цели на экране игры с помощью кнопки Понятно")
     public void closeGoalDescriptionModal(Credentials user) {
         CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
         soloGame.selectGameType("QUEST");
@@ -118,5 +118,20 @@ public final class GameBoardTest extends BaseTest {
         QuitGameModal quitGame = gameBoard.openQuitGame();
         ChooseGameTypePage gameTypes = quitGame.confirm();
         UiAssertions.text(gameTypes.heading(), "Choose a game type", "the game-type selection page opens after quitting the game");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 92: Закрытие модального окна Описание цели на экране игры с помощью крестика")
+    public void closeGoalDescriptionModalWithCloseIcon(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("QUEST");
+        EditingRoomPage editingRoom = soloGame.createGame();
+        editingRoom.selectQuest("Stress and adaptation");
+        editingRoom.enterPlayerName("Player One");
+        editingRoom.selectDifficultyLevelOne();
+        WaitingForPlayersPage waitingForPlayers = editingRoom.saveEdits();
+        GoalDescriptionModal goalDescription = waitingForPlayers.openGoalDescription();
+        WaitingForPlayersPage preparingAfterClosingModal = goalDescription.closeWithXToPreparingGame();
+        UiAssertions.visible(preparingAfterClosingModal.preparingDescription(),
+                "the Preparing for the game screen is displayed after closing the modal");
     }
 }

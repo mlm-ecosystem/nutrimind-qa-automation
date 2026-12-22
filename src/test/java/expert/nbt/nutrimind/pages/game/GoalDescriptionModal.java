@@ -37,10 +37,26 @@ public final class GoalDescriptionModal extends BasePage {
                 new Locator.GetByRoleOptions().setName("Got it").setExact(true));
     }
 
+    public Locator closeButton() {
+        return dialog().getByRole(AriaRole.BUTTON).first();
+    }
+
     public GameBoardPage close() {
         gotItButton().click();
         dialog.waitUntilClosed();
         return ready(new GameBoardPage(page(), routes(), privacy));
+    }
+
+    public GameBoardPage closeWithX() {
+        closeButton().click();
+        dialog.waitUntilClosed();
+        return ready(new GameBoardPage(page(), routes(), privacy));
+    }
+
+    public WaitingForPlayersPage closeWithXToPreparingGame() {
+        closeButton().click();
+        dialog.waitUntilClosed();
+        return ready(new WaitingForPlayersPage(page(), routes(), privacy));
     }
 
     @Override protected void waitForPageContent() {
