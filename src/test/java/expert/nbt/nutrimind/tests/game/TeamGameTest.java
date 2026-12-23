@@ -224,4 +224,17 @@ public final class TeamGameTest extends BaseTest {
                 "Start the game is disabled until the second player joins");
     }
 
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 100: Отображение количества игроков в комнате на 2 игрока")
+    public void showOneOfTwoPlayersInTeamRoom(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN)
+                .chooseTeamGame().selectOrganizer();
+        String roomName = teamGame.enterUniqueGameName("Кейс 100");
+        UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
+        teamGame.selectNumberOfPlayers(2);
+        WaitingForPlayersPage room = teamGame.createGame().saveEdits();
+        UiAssertions.visible(room.roomName(roomName), "the two-player room opens with the requested name");
+        UiAssertions.visible(room.roomOccupancy(1, 2, Language.EN),
+                "Now in the room: 1/2 is displayed for the organizer");
+    }
+
 }

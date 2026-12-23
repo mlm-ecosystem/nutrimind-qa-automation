@@ -8,6 +8,8 @@ import com.microsoft.playwright.Response;
 import java.net.URI;
 import com.microsoft.playwright.options.AriaRole;
 import expert.nbt.nutrimind.config.TestConfig;
+import expert.nbt.nutrimind.i18n.Language;
+import expert.nbt.nutrimind.i18n.UiText;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("resource")
@@ -35,6 +37,13 @@ public final class WaitingForPlayersPage extends BasePage {
 
     public Locator roomName(String name) {
         return page().getByText(name, new Page.GetByTextOptions().setExact(true))
+                .filter(new Locator.FilterOptions().setVisible(true));
+    }
+
+    public Locator roomOccupancy(int present, int capacity, Language language) {
+        String label = new UiText(language).text("app.lobby.txtRoomNow");
+        return page().getByText(label + ": " + present + "/" + capacity,
+                        new Page.GetByTextOptions().setExact(true))
                 .filter(new Locator.FilterOptions().setVisible(true));
     }
 
