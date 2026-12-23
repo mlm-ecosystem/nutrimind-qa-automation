@@ -201,4 +201,14 @@ public final class TeamGameLobbyTest extends BaseTest {
                 "the same room remains open after closing the dialog");
     }
 
+    @Test(groups = "smoke", dataProvider = "primaryAndSecondary", description = "Smoke - 98: Переход по ссылке-приглашению в командную игру с авторизацией")
+    public void openTeamGameInvitationAsAuthenticatedPlayer(Credentials owner, Credentials player) {
+        ProtectedRoomScenario scenario = protectedRoomScenario(Language.EN);
+        scenario.createUnprotectedRoomAndCopyInvitation(owner);
+        EditingRoomPage playerRoom = scenario.openInvitationAsAuthenticatedPlayer(player);
+        UiAssertions.visible(playerRoom.heading(), "the authenticated player opens the Editing a room screen");
+        org.testng.Assert.assertTrue(scenario.authenticatedPlayerOpenedCreatedRoom(playerRoom),
+                "the authenticated player opened the room created by the organizer");
+    }
+
 }

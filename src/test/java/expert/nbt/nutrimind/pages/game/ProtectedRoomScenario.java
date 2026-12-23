@@ -4,9 +4,14 @@ import com.microsoft.playwright.BrowserContext;
 import expert.nbt.nutrimind.config.Credentials;
 import expert.nbt.nutrimind.config.TestConfig;
 import expert.nbt.nutrimind.support.RoomCleanup;
+import expert.nbt.nutrimind.support.LinkContract;
+import com.microsoft.playwright.PlaywrightException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.function.Function;
 
 /** Coordinates the two-account UI flow for a room created by the test itself. */
+@SuppressWarnings("resource") // BrowserSession owns and closes these Playwright pages after each test.
 public final class ProtectedRoomScenario {
     private final TestConfig config;
     private final Runnable privacy;
@@ -16,6 +21,7 @@ public final class ProtectedRoomScenario {
     private String roomCode;
     private WaitingForPlayersPage ownerWaiting;
     private BrowserContext guestContext;
+    private String invitationLink;
 
     public ProtectedRoomScenario(TestConfig config, Runnable privacy,
                                  Function<Credentials, ChooseGameTypePage> ownerAuthenticator,
@@ -49,20 +55,51 @@ public final class ProtectedRoomScenario {
         return guestGame.chooseTeamGame().selectGuest();
     }
 
+    public void createUnprotectedRoomAndCopyInvitation(Credentials owner) {
+        roomName = "Проверка 98 " + LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd HHmmssSSS"));
+        CreateNewGamePlayInTeamPage teamGame = ownerAuthenticator.apply(owner).chooseTeamGame().selectOrganizer();
+        teamGame.enterGameName(roomName);
+        if (!teamGame.securityCode().inputValue().isEmpty()) {
+            throw new AssertionError("Security code must be empty for an invitation-only room");
+        }
+        teamGame.selectNumberOfPlayers(2);
+        EditingRoomPage editingRoom = teamGame.createGame();
+        ownerWaiting = editingRoom.saveEdits();
+        RoomCleanup.register(this::closeCreatedRoom);
+        invitationLink = ownerWaiting.openShareTheGame().copyInvitationLink();
+        LinkContract.requireHttpUrl(invitationLink);
+    }
+
+    public EditingRoomPage openInvitationAsAuthenticatedPlayer(Credentials player) {
+        if (invitationLink == null) throw new IllegalStateException("Invitation link has not been copied");
+        ChooseGameTypePage playerGame = guestAuthenticator.apply(player);
+        guestContext = playerGame.page().context();
+        try {
+            playerGame.page().navigate(invitationLink);
+        } catch (PlaywrightException failure) {
+            throw new IllegalStateException("The invitation link could not be opened", failure);
+        }
+        EditingRoomPage playerRoom = new EditingRoomPage(playerGame.page(), config, privacy);
+        playerRoom.heading().waitFor();
+        return playerRoom;
+    }
+
     public String roomName() { return roomName; }
     public String roomCode() { return roomCode; }
     public String incorrectCode() { return roomCode.equals("0000") ? "0001" : "0000"; }
 
+    public boolean authenticatedPlayerOpenedCreatedRoom(EditingRoomPage playerRoom) {
+        return RoomCleanup.roomKey(ownerWaiting.page().url())
+                .equals(RoomCleanup.roomKey(playerRoom.page().url()));
+    }
+
     private void closeCreatedRoom() {
-        try {
-            if (guestContext != null) guestContext.close();
-            guestContext = null;
-            if (ownerWaiting != null && !ownerWaiting.page().isClosed()) {
-                EditingRoomPage ownerRoom = new EditingRoomPage(ownerWaiting.page(), config, privacy);
-                ownerRoom.cancelIfStillEditing();
-            }
-        } catch (RuntimeException cleanupFailure) {
-            throw cleanupFailure;
+        if (guestContext != null) guestContext.close();
+        guestContext = null;
+        if (ownerWaiting != null && !ownerWaiting.page().isClosed()) {
+            EditingRoomPage ownerRoom = new EditingRoomPage(ownerWaiting.page(), config, privacy);
+            ownerRoom.cancelIfStillEditing();
         }
     }
 }

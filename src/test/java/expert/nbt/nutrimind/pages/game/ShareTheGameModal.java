@@ -2,6 +2,7 @@ package expert.nbt.nutrimind.pages.game;
 
 import expert.nbt.nutrimind.pages.BasePage;
 import expert.nbt.nutrimind.components.DialogComponent;
+import expert.nbt.nutrimind.components.ClipboardComponent;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -30,6 +31,10 @@ public final class ShareTheGameModal extends BasePage {
     public Locator copyButton() {
         return dialog().getByRole(AriaRole.BUTTON,
                 new Locator.GetByRoleOptions().setName("Clear").setExact(true));
+    }
+
+    public String copyInvitationLink() {
+        return new ClipboardComponent(page(), routes()).copyFrom(copyButton());
     }
 
     public Locator closeButton() {
