@@ -165,4 +165,16 @@ public final class TeamGameLobbyTest extends BaseTest {
                 "the user remains on the team-game creation page");
     }
 
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 96: Выбор количества игроков от 2 до 6 и обратно при создании командной игры")
+    public void selectTeamGamePlayerCountInBothDirections(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN)
+                .chooseTeamGame().selectOrganizer();
+        teamGame.selectPlayerCountsAscending();
+        UiAssertions.visible(teamGame.selectedNumberOfPlayers(6),
+                "six players are selected after increasing the count");
+        teamGame.selectPlayerCountsDescending();
+        UiAssertions.visible(teamGame.selectedNumberOfPlayers(2),
+                "two players are selected after decreasing the count");
+    }
+
 }

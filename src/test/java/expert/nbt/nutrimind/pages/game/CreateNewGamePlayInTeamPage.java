@@ -84,8 +84,31 @@ public final class CreateNewGamePlayInTeamPage extends BasePage {
     }
 
     public void selectNumberOfPlayers(int count) {
-        page().getByText(Pattern.compile("^" + count + "$"))
-                .filter(new Locator.FilterOptions().setVisible(true)).locator("xpath=../..").click();
+        numberOfPlayersOption(count).click(new Locator.ClickOptions().setForce(true));
+        selectedNumberOfPlayers(count).waitFor();
+    }
+
+    public void selectPlayerCountsAscending() {
+        for (int count = 2; count <= 6; count++) selectNumberOfPlayers(count);
+    }
+
+    public void selectPlayerCountsDescending() {
+        for (int count = 6; count >= 2; count--) selectNumberOfPlayers(count);
+    }
+
+    public Locator selectedNumberOfPlayers(int count) {
+        return page().locator(".item-count.selected")
+                .filter(new Locator.FilterOptions().setHasText(playerCountPattern(count)));
+    }
+
+    private Locator numberOfPlayersOption(int count) {
+        return page().locator(".item-count")
+                .filter(new Locator.FilterOptions().setHasText(playerCountPattern(count)))
+                .filter(new Locator.FilterOptions().setVisible(true));
+    }
+
+    private static Pattern playerCountPattern(int count) {
+        return Pattern.compile("^\\s*" + count + "\\s*$");
     }
 
     public Locator createButton() {
