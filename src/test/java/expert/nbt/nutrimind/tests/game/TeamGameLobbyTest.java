@@ -153,4 +153,16 @@ public final class TeamGameLobbyTest extends BaseTest {
         UiAssertions.visible(returned.gameOption("app.stenOne.txtTeams"), "Play in a team is displayed after returning");
     }
 
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 95: Отображение ошибки при создании командной игры с названием длиннее 90 символов")
+    public void rejectTeamGameNameLongerThanNinetyCharacters(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN)
+                .chooseTeamGame().selectOrganizer();
+        teamGame.enterGameNameLongerThanLimit();
+        teamGame.submitCreate();
+        UiAssertions.visible(teamGame.creationError(),
+                "an error is displayed when the game name exceeds 90 characters");
+        UiAssertions.urlAllowingQuery(teamGame.page(), config.game("create-game;view=many-players"),
+                "the user remains on the team-game creation page");
+    }
+
 }

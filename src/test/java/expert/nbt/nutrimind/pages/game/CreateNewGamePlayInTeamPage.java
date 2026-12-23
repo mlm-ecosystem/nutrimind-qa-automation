@@ -4,6 +4,7 @@ import expert.nbt.nutrimind.pages.BasePage;
 
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.options.AriaRole;
 import expert.nbt.nutrimind.config.TestConfig;
 import expert.nbt.nutrimind.i18n.Language;
 import expert.nbt.nutrimind.i18n.UiText;
@@ -12,6 +13,7 @@ import java.util.regex.Pattern;
 
 @SuppressWarnings("resource")
 public final class CreateNewGamePlayInTeamPage extends BasePage {
+    private static final int MAX_GAME_NAME_LENGTH = 90;
     private final Runnable privacy;
     private final Language language;
     private final UiText text;
@@ -68,6 +70,10 @@ public final class CreateNewGamePlayInTeamPage extends BasePage {
         gameName().fill(name);
     }
 
+    public void enterGameNameLongerThanLimit() {
+        enterGameName("A".repeat(MAX_GAME_NAME_LENGTH + 1));
+    }
+
     public Locator securityCode() {
         return page().getByRole(com.microsoft.playwright.options.AriaRole.TEXTBOX,
                 new Page.GetByRoleOptions().setName("Enter the room password").setExact(true));
@@ -83,8 +89,17 @@ public final class CreateNewGamePlayInTeamPage extends BasePage {
     }
 
     public Locator createButton() {
-        return page().getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+        return page().getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Create").setExact(true));
+    }
+
+    public Locator creationError() {
+        return page().locator("mat-error, [role='alert'], mat-snack-bar-container, .mat-mdc-snack-bar-container")
+                .filter(new Locator.FilterOptions().setVisible(true)).first();
+    }
+
+    public void submitCreate() {
+        createButton().click();
     }
 
     public EditingRoomPage createGame() {
