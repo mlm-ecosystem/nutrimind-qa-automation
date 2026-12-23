@@ -169,12 +169,36 @@ public final class TeamGameLobbyTest extends BaseTest {
     public void selectTeamGamePlayerCountInBothDirections(Credentials user) {
         CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN)
                 .chooseTeamGame().selectOrganizer();
-        teamGame.selectPlayerCountsAscending();
+        teamGame.selectNumberOfPlayers(2);
+        teamGame.selectNumberOfPlayers(3);
+        teamGame.selectNumberOfPlayers(4);
+        teamGame.selectNumberOfPlayers(5);
+        teamGame.selectNumberOfPlayers(6);
         UiAssertions.visible(teamGame.selectedNumberOfPlayers(6),
                 "six players are selected after increasing the count");
-        teamGame.selectPlayerCountsDescending();
+        teamGame.selectNumberOfPlayers(6);
+        teamGame.selectNumberOfPlayers(5);
+        teamGame.selectNumberOfPlayers(4);
+        teamGame.selectNumberOfPlayers(3);
+        teamGame.selectNumberOfPlayers(2);
         UiAssertions.visible(teamGame.selectedNumberOfPlayers(2),
                 "two players are selected after decreasing the count");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 97: Закрытие окна «Поделиться игрой» нажатием на крестик")
+    public void closeShareTheGameModalWithX(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN)
+                .chooseTeamGame().selectOrganizer();
+        String roomName = teamGame.enterUniqueSmoke97GameName();
+        UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
+        teamGame.selectNumberOfPlayers(2);
+        EditingRoomPage editingRoom = teamGame.createGame();
+        WaitingForPlayersPage room = editingRoom.saveEdits();
+        ShareTheGameModal shareModal = room.openShareTheGame();
+        UiAssertions.visible(shareModal.copyButton(), "the invitation link can be copied");
+        WaitingForPlayersPage roomAfterClosing = shareModal.closeWithX();
+        UiAssertions.visible(roomAfterClosing.roomName(roomName),
+                "the same room remains open after closing the dialog");
     }
 
 }

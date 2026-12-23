@@ -9,11 +9,14 @@ import expert.nbt.nutrimind.config.TestConfig;
 import expert.nbt.nutrimind.i18n.Language;
 import expert.nbt.nutrimind.i18n.UiText;
 import expert.nbt.nutrimind.support.RoomCleanup;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("resource")
 public final class CreateNewGamePlayInTeamPage extends BasePage {
     private static final int MAX_GAME_NAME_LENGTH = 90;
+    private static final DateTimeFormatter ROOM_NAME_TIME = DateTimeFormatter.ofPattern("yyyyMMdd HHmmssSSS");
     private final Runnable privacy;
     private final Language language;
     private final UiText text;
@@ -74,6 +77,12 @@ public final class CreateNewGamePlayInTeamPage extends BasePage {
         enterGameName("A".repeat(MAX_GAME_NAME_LENGTH + 1));
     }
 
+    public String enterUniqueSmoke97GameName() {
+        String name = "Кейс 97 " + LocalDateTime.now().format(ROOM_NAME_TIME);
+        enterGameName(name);
+        return name;
+    }
+
     public Locator securityCode() {
         return page().getByRole(com.microsoft.playwright.options.AriaRole.TEXTBOX,
                 new Page.GetByRoleOptions().setName("Enter the room password").setExact(true));
@@ -86,14 +95,6 @@ public final class CreateNewGamePlayInTeamPage extends BasePage {
     public void selectNumberOfPlayers(int count) {
         numberOfPlayersOption(count).click(new Locator.ClickOptions().setForce(true));
         selectedNumberOfPlayers(count).waitFor();
-    }
-
-    public void selectPlayerCountsAscending() {
-        for (int count = 2; count <= 6; count++) selectNumberOfPlayers(count);
-    }
-
-    public void selectPlayerCountsDescending() {
-        for (int count = 6; count >= 2; count--) selectNumberOfPlayers(count);
     }
 
     public Locator selectedNumberOfPlayers(int count) {

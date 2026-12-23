@@ -33,6 +33,11 @@ public final class WaitingForPlayersPage extends BasePage {
         return page().getByText("Preparing for the game", new Page.GetByTextOptions().setExact(true));
     }
 
+    public Locator roomName(String name) {
+        return page().getByText(name, new Page.GetByTextOptions().setExact(true))
+                .filter(new Locator.FilterOptions().setVisible(true));
+    }
+
     public Locator goalDetailsLink() {
         return page().getByText("More", new Page.GetByTextOptions().setExact(true))
                 .filter(new Locator.FilterOptions().setVisible(true));

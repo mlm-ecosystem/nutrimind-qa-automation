@@ -37,6 +37,16 @@ public final class ShareTheGameModal extends BasePage {
                 new Locator.GetByRoleOptions().setName("Close").setExact(true));
     }
 
+    public Locator closeIcon() {
+        return dialog().locator("h2[mat-dialog-title] svg");
+    }
+
+    public WaitingForPlayersPage closeWithX() {
+        closeIcon().click();
+        dialog.waitUntilClosed();
+        return ready(new WaitingForPlayersPage(page(), routes(), privacy));
+    }
+
     public WaitingForPlayersPage close() {
         closeButton().click();
         dialog.waitUntilClosed();
