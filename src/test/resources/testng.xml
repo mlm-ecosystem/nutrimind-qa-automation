@@ -1,12 +1,12 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 <suite name="NutriMind UI" parallel="methods" thread-count="2">
   <listeners><listener class-name="expert.nbt.nutrimind.support.SuiteThreadCountListener"/></listeners>
-  <test name="Smoke - 1–98">
+  <test name="Smoke - 1–99">
     <classes>
       <class name="expert.nbt.nutrimind.tests.auth.AuthAndLocalizationTest"/>
       <class name="expert.nbt.nutrimind.tests.dashboard.NavigationAndModalsTest"/>
-      <class name="expert.nbt.nutrimind.tests.game.SoloGameSetupTest"/>
-      <class name="expert.nbt.nutrimind.tests.game.TeamGameLobbyTest"/>
+      <class name="expert.nbt.nutrimind.tests.game.SoloGameTest"/>
+      <class name="expert.nbt.nutrimind.tests.game.TeamGameTest"/>
       <class name="expert.nbt.nutrimind.tests.game.GameBoardTest"/>
       <class name="expert.nbt.nutrimind.tests.referrals.QuestionnairesAndReferralsTest"/>
       <class name="expert.nbt.nutrimind.tests.dashboard.PlansTest"/>

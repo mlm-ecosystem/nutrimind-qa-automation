@@ -22,7 +22,7 @@ import org.testng.annotations.Test;
 @Epic("NutriMind")
 @Feature("Smoke")
 @Severity(SeverityLevel.CRITICAL)
-public final class TeamGameLobbyTest extends BaseTest {
+public final class TeamGameTest extends BaseTest {
 
 
     @DataProvider(name = "primaryAndSecondary")
@@ -209,6 +209,19 @@ public final class TeamGameLobbyTest extends BaseTest {
         UiAssertions.visible(playerRoom.heading(), "the authenticated player opens the Editing a room screen");
         org.testng.Assert.assertTrue(scenario.authenticatedPlayerOpenedCreatedRoom(playerRoom),
                 "the authenticated player opened the room created by the organizer");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 99: Недоступность кнопки «Начать игру» до подключения второго игрока")
+    public void preventStartingTeamGameBeforeSecondPlayerJoins(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN)
+                .chooseTeamGame().selectOrganizer();
+        String roomName = teamGame.enterUniqueGameName("Кейс 99");
+        UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
+        teamGame.selectNumberOfPlayers(2);
+        WaitingForPlayersPage room = teamGame.createGame().saveEdits();
+        UiAssertions.visible(room.roomName(roomName), "the two-player room opens with the requested name");
+        UiAssertions.disabled(room.startTheGameButton(),
+                "Start the game is disabled until the second player joins");
     }
 
 }

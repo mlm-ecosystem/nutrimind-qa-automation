@@ -78,7 +78,11 @@ public final class CreateNewGamePlayInTeamPage extends BasePage {
     }
 
     public String enterUniqueSmoke97GameName() {
-        String name = "Кейс 97 " + LocalDateTime.now().format(ROOM_NAME_TIME);
+        return enterUniqueGameName("Кейс 97");
+    }
+
+    public String enterUniqueGameName(String prefix) {
+        String name = prefix + " " + LocalDateTime.now().format(ROOM_NAME_TIME);
         enterGameName(name);
         return name;
     }

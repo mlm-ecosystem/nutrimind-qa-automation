@@ -65,6 +65,7 @@ public final class ProtectedRoomScenario {
         }
         teamGame.selectNumberOfPlayers(2);
         EditingRoomPage editingRoom = teamGame.createGame();
+        editingRoom.enterPlayerName("Player One");
         ownerWaiting = editingRoom.saveEdits();
         RoomCleanup.register(this::closeCreatedRoom);
         invitationLink = ownerWaiting.openShareTheGame().copyInvitationLink();

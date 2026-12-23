@@ -17,7 +17,7 @@ import static org.testng.Assert.assertNotEquals;
 @Epic("NutriMind")
 @Feature("Smoke")
 @Severity(SeverityLevel.CRITICAL)
-public final class SoloGameSetupTest extends BaseTest {
+public final class SoloGameTest extends BaseTest {
 
 
     @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 10: Выбор типа игры ROLE в одиночной игре")
