@@ -233,7 +233,9 @@ public final class TeamGameTest extends BaseTest {
         String roomName = teamGame.enterUniqueGameName("Кейс 100");
         UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
         teamGame.selectNumberOfPlayers(2);
-        WaitingForPlayersPage room = teamGame.createGame().saveEdits();
+        EditingRoomPage editingRoom = teamGame.createGame();
+        editingRoom.enterPlayerName("Player One");
+        WaitingForPlayersPage room = editingRoom.saveEdits();
         UiAssertions.visible(room.roomName(roomName), "the two-player room opens with the requested name");
         UiAssertions.visible(room.roomOccupancy(1, 2, Language.EN),
                 "Now in the room: 1/2 is displayed for the organizer");
@@ -267,6 +269,21 @@ public final class TeamGameTest extends BaseTest {
         UiAssertions.visible(room.roomName(roomName), "the four-player room opens with the requested name");
         UiAssertions.visible(room.roomOccupancy(1, 4, Language.EN),
                 "Now in the room: 1/4 is displayed for the organizer");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 103: Отображение количества игроков в комнате на 5 игроков")
+    public void showOneOfFivePlayersInTeamRoom(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN)
+                .chooseTeamGame().selectOrganizer();
+        String roomName = teamGame.enterUniqueGameName("Кейс 103");
+        UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
+        teamGame.selectNumberOfPlayers(5);
+        EditingRoomPage editingRoom = teamGame.createGame();
+        editingRoom.enterPlayerName("Player One");
+        WaitingForPlayersPage room = editingRoom.saveEdits();
+        UiAssertions.visible(room.roomName(roomName), "the five-player room opens with the requested name");
+        UiAssertions.visible(room.roomOccupancy(1, 5, Language.EN),
+                "Now in the room: 1/5 is displayed for the organizer");
     }
 
 }

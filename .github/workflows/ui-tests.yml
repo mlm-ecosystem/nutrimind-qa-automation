@@ -26,7 +26,10 @@ jobs:
       pages-ready: ${{ steps.public-results-artifact.outcome == 'success' }}
       public-artifact-id: ${{ steps.public-results-artifact.outputs.artifact-id }}
       test-run-attempt: ${{ github.run_attempt }}
-    timeout-minutes: 15
+    # The complete Smoke suite (currently 103 tests) can exceed 15 minutes
+    # even with two parallel workers. Keep enough headroom for browser startup,
+    # retries and Allure result collection before GitHub cancels the job.
+    timeout-minutes: 30
     env:
       MAVEN_ARGS: '-ntp -s .github/maven-settings.xml'
       HEADLESS: 'true'
