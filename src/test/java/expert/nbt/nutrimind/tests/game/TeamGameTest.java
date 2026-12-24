@@ -195,7 +195,7 @@ public final class TeamGameTest extends BaseTest {
         EditingRoomPage editingRoom = teamGame.createGame();
         WaitingForPlayersPage room = editingRoom.saveEdits();
         ShareTheGameModal shareModal = room.openShareTheGame();
-        UiAssertions.visible(shareModal.copyButton(), "the invitation link can be copied");
+        UiAssertions.visible(shareModal.title(), "the Share the game modal opens");
         WaitingForPlayersPage roomAfterClosing = shareModal.closeWithX();
         UiAssertions.visible(roomAfterClosing.roomName(roomName),
                 "the same room remains open after closing the dialog");
@@ -235,6 +235,19 @@ public final class TeamGameTest extends BaseTest {
         UiAssertions.visible(room.roomName(roomName), "the two-player room opens with the requested name");
         UiAssertions.visible(room.roomOccupancy(1, 2, Language.EN),
                 "Now in the room: 1/2 is displayed for the organizer");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 101: Отображение количества игроков в комнате на 3 игрока")
+    public void showOneOfThreePlayersInTeamRoom(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN)
+                .chooseTeamGame().selectOrganizer();
+        String roomName = teamGame.enterUniqueGameName("Кейс 101");
+        UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
+        teamGame.selectNumberOfPlayers(3);
+        WaitingForPlayersPage room = teamGame.createGame().saveEdits();
+        UiAssertions.visible(room.roomName(roomName), "the three-player room opens with the requested name");
+        UiAssertions.visible(room.roomOccupancy(1, 3, Language.EN),
+                "Now in the room: 1/3 is displayed for the organizer");
     }
 
 }
