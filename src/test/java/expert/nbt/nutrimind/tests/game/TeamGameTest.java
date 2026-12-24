@@ -218,7 +218,9 @@ public final class TeamGameTest extends BaseTest {
         String roomName = teamGame.enterUniqueGameName("Кейс 99");
         UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
         teamGame.selectNumberOfPlayers(2);
-        WaitingForPlayersPage room = teamGame.createGame().saveEdits();
+        EditingRoomPage editingRoom = teamGame.createGame();
+        editingRoom.enterPlayerName("Player One");
+        WaitingForPlayersPage room = editingRoom.saveEdits();
         UiAssertions.visible(room.roomName(roomName), "the two-player room opens with the requested name");
         UiAssertions.disabled(room.startTheGameButton(),
                 "Start the game is disabled until the second player joins");
@@ -244,10 +246,27 @@ public final class TeamGameTest extends BaseTest {
         String roomName = teamGame.enterUniqueGameName("Кейс 101");
         UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
         teamGame.selectNumberOfPlayers(3);
-        WaitingForPlayersPage room = teamGame.createGame().saveEdits();
+        EditingRoomPage editingRoom = teamGame.createGame();
+        editingRoom.enterPlayerName("Player One");
+        WaitingForPlayersPage room = editingRoom.saveEdits();
         UiAssertions.visible(room.roomName(roomName), "the three-player room opens with the requested name");
         UiAssertions.visible(room.roomOccupancy(1, 3, Language.EN),
                 "Now in the room: 1/3 is displayed for the organizer");
+    }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 102: Отображение количества игроков в комнате на 4 игрока")
+    public void showOneOfFourPlayersInTeamRoom(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN)
+                .chooseTeamGame().selectOrganizer();
+        String roomName = teamGame.enterUniqueGameName("Кейс 102");
+        UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
+        teamGame.selectNumberOfPlayers(4);
+        EditingRoomPage editingRoom = teamGame.createGame();
+        editingRoom.enterPlayerName("Player One");
+        WaitingForPlayersPage room = editingRoom.saveEdits();
+        UiAssertions.visible(room.roomName(roomName), "the four-player room opens with the requested name");
+        UiAssertions.visible(room.roomOccupancy(1, 4, Language.EN),
+                "Now in the room: 1/4 is displayed for the organizer");
     }
 
 }
