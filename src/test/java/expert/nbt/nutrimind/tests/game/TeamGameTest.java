@@ -286,4 +286,19 @@ public final class TeamGameTest extends BaseTest {
                 "Now in the room: 1/5 is displayed for the organizer");
     }
 
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 104: Отображение количества игроков в комнате на 6 игроков")
+    public void showOneOfSixPlayersInTeamRoom(Credentials user) {
+        CreateNewGamePlayInTeamPage teamGame = openAuthenticatedGame(user, Language.EN)
+                .chooseTeamGame().selectOrganizer();
+        String roomName = teamGame.enterUniqueGameName("Кейс 104");
+        UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
+        teamGame.selectNumberOfPlayers(6);
+        EditingRoomPage editingRoom = teamGame.createGame();
+        editingRoom.enterPlayerName("Player One");
+        WaitingForPlayersPage room = editingRoom.saveEdits();
+        UiAssertions.visible(room.roomName(roomName), "the six-player room opens with the requested name");
+        UiAssertions.visible(room.roomOccupancy(1, 6, Language.EN),
+                "Now in the room: 1/6 is displayed for the organizer");
+    }
+
 }

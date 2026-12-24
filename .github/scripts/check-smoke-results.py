@@ -12,9 +12,9 @@ def check_results(directory):
         match = re.match(r"^Smoke\s*-\s*(\d+):", result.get("name", ""))
         if match:
             number = int(match.group(1))
-            if 1 <= number <= 103:
+            if 1 <= number <= 104:
                 statuses.setdefault(number, []).append(result.get("status", "unknown"))
-    missing = [number for number in range(1, 104) if number not in statuses]
+    missing = [number for number in range(1, 105) if number not in statuses]
     unsuccessful = {number: values for number, values in statuses.items()
                     if any(value != "passed" for value in values)}
     return missing, unsuccessful
@@ -30,7 +30,7 @@ def main():
     if missing or unsuccessful:
         print("The complete smoke suite did not pass.")
         return 1
-    print("All 103 Smoke IDs have passing results.")
+    print("All 104 Smoke IDs have passing results.")
     return 0
 
 

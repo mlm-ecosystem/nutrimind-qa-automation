@@ -18,13 +18,13 @@ class SmokeResultsTest(unittest.TestCase):
                 (directory / f"{number}-result.json").write_text(json.dumps({
                     "name": f"Smoke - {number}: example", "status": status}))
             missing, unsuccessful = module.check_results(directory)
-            self.assertEqual(missing, [103])
+            self.assertEqual(missing, [103, 104])
             self.assertEqual(unsuccessful, {9: ["skipped"], 16: ["failed"]})
 
     def test_all_passing_results_satisfy_gate(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
-            for number in range(1, 104):
+            for number in range(1, 105):
                 (directory / f"{number}-result.json").write_text(json.dumps({
                     "name": f"Smoke - {number}: example", "status": "passed"}))
             self.assertEqual(module.check_results(directory), ([], {}))
