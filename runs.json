@@ -1,5 +1,22 @@
 [
   {
+    "key": "51593484062-2",
+    "number": 79,
+    "attempt": 2,
+    "commit": "662baa1",
+    "branch": "main",
+    "date": "2026-12-24T13:20:19Z",
+    "actions_url": "https://github.com/mlm-ecosystem/nutrimind-qa-automation/actions/runs/51593484062",
+    "statistic": {
+      "failed": 1,
+      "broken": 4,
+      "skipped": 0,
+      "passed": 99,
+      "unknown": 0,
+      "total": 104
+    }
+  },
+  {
     "key": "51593484062-1",
     "number": 79,
     "attempt": 1,
@@ -150,23 +167,6 @@
       "passed": 95,
       "unknown": 0,
       "total": 96
-    }
-  },
-  {
-    "key": "51441793802-1",
-    "number": 70,
-    "attempt": 1,
-    "commit": "3b0c5db",
-    "branch": "main",
-    "date": "2026-12-23T21:25:48Z",
-    "actions_url": "https://github.com/mlm-ecosystem/nutrimind-qa-automation/actions/runs/51441793802",
-    "statistic": {
-      "failed": 1,
-      "broken": 0,
-      "skipped": 0,
-      "passed": 94,
-      "unknown": 0,
-      "total": 95
     }
   }
 ]
