@@ -169,12 +169,12 @@ public final class ChooseGameTypePage extends BasePage {
 
     public Locator progressMenuItem() {
         return page().getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions()
-                .setName("Progress").setExact(true));
+                .setName(new UiText(language).text("app.profile.txtProgress")).setExact(true));
     }
 
     public ProgressModal openProgress() {
         progressMenuItem().click();
-        return ready(new ProgressModal(page(), routes(), privacy));
+        return ready(new ProgressModal(page(), routes(), privacy, language));
     }
 
     public MlmEcosystemWidget openMlmEcosystemWidget() {

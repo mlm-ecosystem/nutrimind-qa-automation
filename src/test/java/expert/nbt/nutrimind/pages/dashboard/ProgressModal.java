@@ -8,6 +8,8 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import expert.nbt.nutrimind.config.TestConfig;
+import expert.nbt.nutrimind.i18n.Language;
+import expert.nbt.nutrimind.i18n.UiText;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("resource")
@@ -15,10 +17,10 @@ public final class ProgressModal extends BasePage {
     private final Runnable privacy;
     private final DialogComponent dialog;
 
-    public ProgressModal(Page page, TestConfig routes, Runnable privacy) {
+    public ProgressModal(Page page, TestConfig routes, Runnable privacy, Language language) {
         super(page, routes);
         this.privacy = privacy;
-        this.dialog = new DialogComponent(page, "Progress");
+        this.dialog = new DialogComponent(page, new UiText(language).text("app.progressWindow.txtTitle"));
     }
 
     private Locator dialog() {
