@@ -330,4 +330,17 @@ public final class TeamGameTest extends BaseTest {
         games.searchForGame(gameName);
         UiAssertions.visible(games.gameCardWithName(gameName), "the results include the first game's full name");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 108: Сброс поиска после запроса без совпадений")
+    public void resetGameSearchAfterNoResults(Credentials user) {
+        JoinTheGamePage games = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectGuest();
+        UiAssertions.visible(games.firstVisibleGameCard(), "the guest sees the game list before searching");
+        games.searchForGame("Тестовая игра поиск 108");
+        UiAssertions.visible(games.noSearchResults(), "the game search shows No results found");
+        UiAssertions.visible(games.resetSearchButton(), "Reset is available when no games match");
+        games.resetSearch();
+        UiAssertions.value(games.gameSearchField(), "", "Reset clears the game search field");
+        UiAssertions.hidden(games.noSearchResults(), "the No results found message disappears");
+        UiAssertions.visible(games.firstVisibleGameCard(), "Reset restores the game list");
+    }
 }

@@ -50,9 +50,21 @@ public final class JoinTheGamePage extends BasePage {
         return visibleGameCards().filter(new Locator.FilterOptions().setHas(title)).first();
     }
 
-    public void searchForGame(String name) {
-        Locator search = page().getByPlaceholder(text.text("app.list.txtFieldSearch"),
+    public Locator gameSearchField() {
+        return page().getByPlaceholder(text.text("app.list.txtFieldSearch"),
                 new Page.GetByPlaceholderOptions().setExact(true));
+    }
+
+    public Locator resetSearchButton() {
+        return button(text.text("app.buttons.txtCast"));
+    }
+
+    public void resetSearch() {
+        resetSearchButton().click();
+    }
+
+    public void searchForGame(String name) {
+        Locator search = gameSearchField();
         search.click();
         search.fill(name);
         // The first card already exists before the search. Wait for unrelated titles to disappear.
