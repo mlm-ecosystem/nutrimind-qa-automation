@@ -48,7 +48,7 @@ public final class CreateNewGamePlayInTeamPage extends BasePage {
 
     public JoinTheGamePage selectGuest() {
         guestOption().locator("xpath=..").click();
-        return ready(new JoinTheGamePage(page(), routes(), privacy));
+        return ready(new JoinTheGamePage(page(), routes(), privacy, language));
     }
 
     public void waitForRoleSelection() {

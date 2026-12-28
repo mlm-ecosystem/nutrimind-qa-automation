@@ -6,15 +6,19 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import expert.nbt.nutrimind.config.TestConfig;
+import expert.nbt.nutrimind.i18n.Language;
+import expert.nbt.nutrimind.i18n.UiText;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("resource")
 public final class JoinTheGamePage extends BasePage {
     private final Runnable privacy;
+    private final UiText text;
 
-    public JoinTheGamePage(Page page, TestConfig routes, Runnable privacy) {
+    public JoinTheGamePage(Page page, TestConfig routes, Runnable privacy, Language language) {
         super(page, routes);
         this.privacy = privacy;
+        this.text = new UiText(language);
     }
 
     private Locator protectedRoom(String exactName) {
@@ -36,6 +40,26 @@ public final class JoinTheGamePage extends BasePage {
                 new Locator.GetByRoleOptions().setName(Pattern.compile("^Join")));
     }
 
+    private Locator startedGameCard() {
+        Locator status = page().getByText(text.text("app.list.txtGameStarted"),
+                new Page.GetByTextOptions().setExact(true)).filter(new Locator.FilterOptions().setVisible(true));
+        return page().locator(".item-room").filter(new Locator.FilterOptions().setHas(status)).first();
+    }
+
+    public Locator startedGameStatus() {
+        return startedGameCard().getByText(text.text("app.list.txtGameStarted"),
+                new Locator.GetByTextOptions().setExact(true));
+    }
+
+    public Locator startedGameJoinButton() {
+        return startedGameCard().locator("button.item-room-join");
+    }
+
+    public void attemptToJoinStartedGame() {
+        // Send a pointer click without waiting for the disabled button to become enabled.
+        startedGameJoinButton().click(new Locator.ClickOptions().setForce(true));
+    }
+
     public void enterSecurityCode(String roomName, String code) {
         securityCodeInput(roomName).fill(code);
     }
@@ -51,6 +75,6 @@ public final class JoinTheGamePage extends BasePage {
     }
 
     @Override protected void waitForPageContent() {
-        page().getByText("Join the game", new Page.GetByTextOptions().setExact(true)).waitFor();
+        page().getByText(text.text("app.list.txtTilte"), new Page.GetByTextOptions().setExact(true)).waitFor();
     }
 }

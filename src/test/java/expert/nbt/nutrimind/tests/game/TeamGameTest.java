@@ -302,4 +302,12 @@ public final class TeamGameTest extends BaseTest {
                 "Now in the room: 1/6 is displayed for the organizer");
     }
 
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 105: Отображение игры со статусом «Игра уже началась» в списке игр")
+    public void cannotJoinAlreadyStartedGame(Credentials user) {
+        JoinTheGamePage games = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectGuest();
+        UiAssertions.visible(games.startedGameStatus(), "the list shows Game Has Already Started");
+        UiAssertions.disabled(games.startedGameJoinButton(), "Join is disabled for the started game");
+        games.attemptToJoinStartedGame();
+        UiAssertions.disabled(games.startedGameJoinButton(), "Join remains disabled after the click");
+    }
 }

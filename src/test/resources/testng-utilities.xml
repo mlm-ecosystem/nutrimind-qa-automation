@@ -10,6 +10,7 @@
       <class name="expert.nbt.nutrimind.contracts.support.SmokeSuiteDiscoveryTest"/>
       <class name="expert.nbt.nutrimind.contracts.support.RoomCleanupContractTest"/>
       <class name="expert.nbt.nutrimind.contracts.support.UiAssertionsContractTest"/>
+      <class name="expert.nbt.nutrimind.contracts.support.MlmEcosystemWidgetContractTest"/>
       <class name="expert.nbt.nutrimind.contracts.support.UiAssertionsDomContractTest"/>
     </classes>
   </test>

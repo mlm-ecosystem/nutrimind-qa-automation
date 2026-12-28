@@ -178,7 +178,7 @@ public final class ChooseGameTypePage extends BasePage {
     }
 
     public MlmEcosystemWidget openMlmEcosystemWidget() {
-        MlmEcosystemWidget widget = new MlmEcosystemWidget(page(), routes());
+        MlmEcosystemWidget widget = new MlmEcosystemWidget(page(), routes(), language);
         widget.open();
         return widget;
     }

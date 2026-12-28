@@ -183,10 +183,11 @@ public final class NavigationAndModalsTest extends BaseTest {
     public void openMlmEcosystemWidget(Credentials user) {
         ChooseGameTypePage game = openAuthenticatedGame(user, Language.EN);
         MlmEcosystemWidget widget = game.openMlmEcosystemWidget();
-        URI referralLink = widget.externalLinkUri();
+        String expectedReferralId = game.referralIdentifier();
+        URI referralLink = widget.externalLinkUri(expectedReferralId);
         assertEquals(referralLink.getHost(), "nutrimind.game.nbt.expert",
                 "The widget must use the NutriMind referral host");
-        assertTrue(LinkContract.hasReferralId(referralLink, game.referralIdentifier()),
+        assertTrue(LinkContract.hasReferralId(referralLink, expectedReferralId),
                 "The widget must preserve the current account's dynamic referral ID");
         UiAssertions.containsText(widget.information(), "Register in the",
                 "the widget contains the registration message");
