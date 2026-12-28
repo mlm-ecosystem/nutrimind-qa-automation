@@ -18,8 +18,6 @@ import expert.nbt.nutrimind.i18n.UiText;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.nio.charset.StandardCharsets;
-import java.net.URI;
-import expert.nbt.nutrimind.support.LinkContract;
 
 @SuppressWarnings("resource")
 public final class ChooseGameTypePage extends BasePage {
@@ -181,10 +179,6 @@ public final class ChooseGameTypePage extends BasePage {
         MlmEcosystemWidget widget = new MlmEcosystemWidget(page(), routes(), language);
         widget.open();
         return widget;
-    }
-
-    public String referralIdentifier() {
-        return LinkContract.requireReferralId(URI.create(page().url()));
     }
 
     private Language currentLanguage() {

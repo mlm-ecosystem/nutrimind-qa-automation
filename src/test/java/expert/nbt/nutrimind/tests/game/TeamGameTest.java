@@ -310,4 +310,13 @@ public final class TeamGameTest extends BaseTest {
         games.attemptToJoinStartedGame();
         UiAssertions.disabled(games.startedGameJoinButton(), "Join remains disabled after the click");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 106: Поиск игры по названию, отсутствующему в списке")
+    public void searchForNonexistentGame(Credentials user) {
+        JoinTheGamePage games = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectGuest();
+        UiAssertions.visible(games.firstVisibleGameCard(), "the guest sees the game list before searching");
+        games.searchForGame("Тестовая игра поиск 106");
+        UiAssertions.visible(games.noSearchResults(), "the game search shows No results found");
+        UiAssertions.count(games.visibleGameCards(), 0, "no games are displayed for the absent name");
+    }
 }

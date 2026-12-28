@@ -21,6 +21,25 @@ public final class JoinTheGamePage extends BasePage {
         this.text = new UiText(language);
     }
 
+    public Locator visibleGameCards() {
+        return page().locator(".item-room").filter(new Locator.FilterOptions().setVisible(true));
+    }
+
+    public Locator firstVisibleGameCard() {
+        return visibleGameCards().first();
+    }
+
+    public void searchForGame(String name) {
+        Locator search = page().getByPlaceholder(text.text("app.list.txtFieldSearch"),
+                new Page.GetByPlaceholderOptions().setExact(true));
+        search.click();
+        search.fill(name);
+    }
+
+    public Locator noSearchResults() {
+        return page().getByText(text.text("app.list.txtNotSearch"), new Page.GetByTextOptions().setExact(true));
+    }
+
     private Locator protectedRoom(String exactName) {
         Locator room = page().locator(".item-room:has(input)")
                 .filter(new Locator.FilterOptions().setHas(page().getByText(exactName,
