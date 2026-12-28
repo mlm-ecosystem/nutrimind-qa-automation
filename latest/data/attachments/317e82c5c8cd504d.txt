@@ -1,2 +1,0 @@
-[PLAYER SAVE] PUT https://api.nutrimind.game.nbt.expert/v1/en/rooms/bd0b16bd-02fd-11f2-b9da-7cc2554f518a/players/8557 | body={"player_id":8557,"name":"Player One","gender_name":"Male","gender_icon":"man","gender_id":1,"is_starter":true,"is_ready":true,"is_newbie":false,"rq_id":124,"card_kit_id":24,"position":null,"dice_sum":null,"dice_value":null,"last_activity":null,"created":1798489923,"role_icon":"partner_heart","quest_list":[124]}
-[HTTP 401] POST https://api.nutrimind.game.nbt.expert/v1/en/user/login

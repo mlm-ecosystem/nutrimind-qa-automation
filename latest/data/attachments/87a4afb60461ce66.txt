@@ -1,2 +1,0 @@
-[PLAYER SAVE] PUT https://api.nutrimind.game.nbt.expert/v1/en/rooms/ef0b7a4c-02fd-11f2-b9da-7cc2554f518a/players/8559 | body={"player_id":8559,"name":"Player One","gender_name":"Male","gender_icon":"man","gender_id":1,"is_starter":true,"is_ready":true,"is_newbie":false,"rq_id":119,"card_kit_id":19,"position":null,"dice_sum":null,"dice_value":null,"last_activity":null,"created":1798490007,"password":"1234","role_icon":"endocrinology","quest_list":[119]}
-[HTTP 401] POST https://api.nutrimind.game.nbt.expert/v1/en/user/login
