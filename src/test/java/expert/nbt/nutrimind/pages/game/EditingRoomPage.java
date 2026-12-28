@@ -150,9 +150,11 @@ public final class EditingRoomPage extends BasePage {
     }
 
     public void enterPlayerName(String name) {
+        playerName().waitFor();
         playerName().fill("");
         playerName().pressSequentially(name, new Locator.PressSequentiallyOptions().setDelay(200));
         playerName().press("Tab");
+        page().waitForCondition(() -> name.equals(playerName().inputValue()));
     }
 
     public void selectQuest(String name) {

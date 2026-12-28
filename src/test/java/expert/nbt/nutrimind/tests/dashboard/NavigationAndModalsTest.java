@@ -18,6 +18,8 @@ import expert.nbt.nutrimind.support.UiAssertions;
 import io.qameta.allure.*;
 import org.testng.annotations.Test;
 import static org.testng.Assert.*;
+import expert.nbt.nutrimind.support.LinkContract;
+import java.net.URI;
 
 @Epic("NutriMind")
 @Feature("Smoke")
@@ -181,7 +183,17 @@ public final class NavigationAndModalsTest extends BaseTest {
     public void openMlmEcosystemWidget(Credentials user) {
         ChooseGameTypePage game = openAuthenticatedGame(user, Language.EN);
         MlmEcosystemWidget widget = game.openMlmEcosystemWidget();
-        UiAssertions.containsText(widget.information(), "registration", "the MLM ecosystem information widget contains registration information");
+        URI referralLink = widget.externalLinkUri();
+        assertEquals(referralLink.getHost(), "nutrimind.game.nbt.expert",
+                "The widget must use the NutriMind referral host");
+        assertTrue(LinkContract.hasReferralId(referralLink, game.referralIdentifier()),
+                "The widget must preserve the current account's dynamic referral ID");
+        UiAssertions.containsText(widget.information(), "Register in the",
+                "the widget contains the registration message");
+        UiAssertions.text(widget.externalLink(), "MLM ecosystem",
+                "the widget displays the MLM ecosystem link");
+        UiAssertions.containsText(widget.information(), "and build your structure",
+                "the widget contains the structure message");
         UiAssertions.visible(widget.externalLink(), "the external ecosystem link is displayed in the widget");
     }
 

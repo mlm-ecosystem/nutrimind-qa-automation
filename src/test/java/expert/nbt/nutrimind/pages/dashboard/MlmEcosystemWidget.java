@@ -8,6 +8,8 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.WaitForSelectorState;
 import expert.nbt.nutrimind.config.TestConfig;
+import expert.nbt.nutrimind.support.LinkContract;
+import java.net.URI;
 
 @SuppressWarnings("resource") // BrowserSession owns and closes all Playwright Page instances after each test.
 public final class MlmEcosystemWidget extends BasePage {
@@ -23,6 +25,10 @@ public final class MlmEcosystemWidget extends BasePage {
         return information().getByRole(AriaRole.LINK).first();
     }
 
+    public URI externalLinkUri() {
+        return LinkContract.requireHttpUrl(externalLink().getAttribute("href"));
+    }
+
     public Locator openButton() {
         return page().getByRole(AriaRole.BUTTON).filter(new Locator.FilterOptions()
                 .setHas(page().getByText("handshake", new Page.GetByTextOptions().setExact(true))));
@@ -34,6 +40,9 @@ public final class MlmEcosystemWidget extends BasePage {
     }
 
     public void open() {
+        page().waitForLoadState();
+        openButton().waitFor();
+        page().waitForCondition(openButton()::isEnabled);
         openButton().click();
         waitUntilReady();
     }

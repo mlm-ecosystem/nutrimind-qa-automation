@@ -42,12 +42,14 @@ public final class LinkContract {
 
     public static String requireReferralId(URI uri) {
         String id = queryValue(uri, "refid");
+        if (id == null || id.isBlank()) id = queryValue(uri, "ref_id");
         if (id == null || id.isBlank()) throw new IllegalArgumentException("The copied link has no non-empty refid");
         return id;
     }
 
     public static boolean hasReferralId(URI uri, String expectedId) {
         String actual = queryValue(uri, "refid");
+        if (actual == null || actual.isBlank()) actual = queryValue(uri, "ref_id");
         return actual != null && actual.equals(expectedId);
     }
 

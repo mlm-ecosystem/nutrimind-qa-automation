@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="NutriMind API to UI" parallel="false">
+  <test name="API prepared game">
+    <classes>
+      <class name="expert.nbt.nutrimind.api.SoloQuestBoardTest"/>
+    </classes>
+  </test>
+</suite>

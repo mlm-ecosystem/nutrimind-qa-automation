@@ -193,6 +193,7 @@ public final class TeamGameTest extends BaseTest {
         UiAssertions.value(teamGame.securityCode(), "", "the security code is empty");
         teamGame.selectNumberOfPlayers(2);
         EditingRoomPage editingRoom = teamGame.createGame();
+        editingRoom.enterPlayerName("Player One");
         WaitingForPlayersPage room = editingRoom.saveEdits();
         ShareTheGameModal shareModal = room.openShareTheGame();
         UiAssertions.visible(shareModal.title(), "the Share the game modal opens");
