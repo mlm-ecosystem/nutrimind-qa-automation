@@ -319,4 +319,15 @@ public final class TeamGameTest extends BaseTest {
         UiAssertions.visible(games.noSearchResults(), "the game search shows No results found");
         UiAssertions.count(games.visibleGameCards(), 0, "no games are displayed for the absent name");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 107: Поиск игры по названию, присутствующему в списке")
+    public void searchForExistingGame(Credentials user) {
+        JoinTheGamePage games = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectGuest();
+        UiAssertions.visible(games.firstVisibleGameCard(), "the guest sees the game list before searching");
+        games.scrollToEndOfGameList();
+        games.scrollToStartOfGameList();
+        String gameName = games.firstGameName();
+        games.searchForGame(gameName);
+        UiAssertions.visible(games.gameCardWithName(gameName), "the results include the first game's full name");
+    }
 }

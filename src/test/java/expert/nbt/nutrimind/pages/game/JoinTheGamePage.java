@@ -5,6 +5,7 @@ import expert.nbt.nutrimind.pages.BasePage;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.WaitForSelectorState;
 import expert.nbt.nutrimind.config.TestConfig;
 import expert.nbt.nutrimind.i18n.Language;
 import expert.nbt.nutrimind.i18n.UiText;
@@ -29,11 +30,34 @@ public final class JoinTheGamePage extends BasePage {
         return visibleGameCards().first();
     }
 
+    public void scrollToEndOfGameList() {
+        visibleGameCards().last().scrollIntoViewIfNeeded();
+    }
+
+    public void scrollToStartOfGameList() {
+        firstVisibleGameCard().scrollIntoViewIfNeeded();
+    }
+
+    public String firstGameName() {
+        String name = firstVisibleGameCard().locator(".block-name-game").innerText().strip();
+        if (name.isBlank()) throw new AssertionError("The first game card has no name to search for");
+        return name;
+    }
+
+    public Locator gameCardWithName(String name) {
+        Locator title = page().locator(".block-name-game").and(
+                page().getByText(name, new Page.GetByTextOptions().setExact(true)));
+        return visibleGameCards().filter(new Locator.FilterOptions().setHas(title)).first();
+    }
+
     public void searchForGame(String name) {
         Locator search = page().getByPlaceholder(text.text("app.list.txtFieldSearch"),
                 new Page.GetByPlaceholderOptions().setExact(true));
         search.click();
         search.fill(name);
+        // The first card already exists before the search. Wait for unrelated titles to disappear.
+        visibleGameCards().locator(".block-name-game").filter(new Locator.FilterOptions().setHasNotText(name))
+                .first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
     }
 
     public Locator noSearchResults() {
