@@ -638,4 +638,40 @@ public final class SoloGameTest extends BaseTest {
         EditingRoomPage room = soloGame.createGame();
         UiAssertions.text(room.heading(), "Editing a room", "Create opens the room settings for the solo ROLE game");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 113: Выбор ролей на странице редактирования комнаты")
+    public void selectRolesInSoloRoom(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("ROLE");
+        EditingRoomPage room = soloGame.createGame();
+        UiAssertions.text(room.heading(), "Editing a room", "the solo ROLE room opens");
+
+        String nightShiftWorker = "Рабочий на ночных дежурствах";
+        room.selectRole(nightShiftWorker);
+        UiAssertions.visible(room.selectedRole(nightShiftWorker), "the selected role is highlighted: " + nightShiftWorker);
+        UiAssertions.text(room.goal(Language.EN), room.roleGoal(nightShiftWorker), "Goal matches the role card: " + nightShiftWorker);
+        UiAssertions.containsText(room.goalDescription(Language.EN), "Мужчина или женщина на ночных дежурствах",
+                "Goal description matches the role: " + nightShiftWorker);
+
+        String childlessCityResident = "Бездетный в мегаполисе";
+        room.selectRole(childlessCityResident);
+        UiAssertions.visible(room.selectedRole(childlessCityResident), "the selected role is highlighted: " + childlessCityResident);
+        UiAssertions.text(room.goal(Language.EN), room.roleGoal(childlessCityResident), "Goal matches the role card: " + childlessCityResident);
+        UiAssertions.containsText(room.goalDescription(Language.EN), "Бездетный мужчина, работает в дневное время",
+                "Goal description matches the role: " + childlessCityResident);
+
+        String personWithObesity = "Человек с ожирением";
+        room.selectRole(personWithObesity);
+        UiAssertions.visible(room.selectedRole(personWithObesity), "the selected role is highlighted: " + personWithObesity);
+        UiAssertions.text(room.goal(Language.EN), room.roleGoal(personWithObesity), "Goal matches the role card: " + personWithObesity);
+        UiAssertions.containsText(room.goalDescription(Language.EN), "человек с избыточной массой тела или ожирением",
+                "Goal description matches the role: " + personWithObesity);
+
+        String tiredMother = "Уставшая мама";
+        room.selectRole(tiredMother);
+        UiAssertions.visible(room.selectedRole(tiredMother), "the selected role is highlighted: " + tiredMother);
+        UiAssertions.text(room.goal(Language.EN), room.roleGoal(tiredMother), "Goal matches the role card: " + tiredMother);
+        UiAssertions.containsText(room.goalDescription(Language.EN), "Уставшая мать маленьких детей",
+                "Goal description matches the role: " + tiredMother);
+    }
 }

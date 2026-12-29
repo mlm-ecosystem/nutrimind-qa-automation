@@ -81,6 +81,28 @@ public final class EditingRoomPage extends BasePage {
                 .filter(new Locator.FilterOptions().setVisible(true));
     }
 
+    public Locator roleCards() {
+        return page().locator(".item-rq").filter(new Locator.FilterOptions().setVisible(true));
+    }
+
+    private Locator roleCard(String name) {
+        Locator title = page().locator(".title-rq").and(
+                page().getByText(name, new Page.GetByTextOptions().setExact(true)));
+        return roleCards().filter(new Locator.FilterOptions().setHas(title));
+    }
+
+    public void selectRole(String name) {
+        roleCard(name).click();
+    }
+
+    public Locator selectedRole(String name) {
+        return roleCard(name).and(page().locator(".item-rq.selected"));
+    }
+
+    public String roleGoal(String name) {
+        return roleCard(name).locator(".description-rq").innerText().strip();
+    }
+
     private Locator quest(String name) {
         // Quest cards are non-semantic div elements; locate the card by its visible title.
         return page().getByText(name, new Page.GetByTextOptions().setExact(true))
