@@ -628,4 +628,14 @@ public final class SoloGameTest extends BaseTest {
         assertNotEquals(room.goalDescription(Language.EN).innerText(), previousDescription,
                 "The goal description changes after selecting the quest");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 112: Переход к настройке одиночной игры с типом «Роль»")
+    public void openSoloRoleGameSettings(Credentials user) {
+        CreateNewGameSoloPage soloGame = openAuthenticatedGame(user, Language.EN).chooseSoloGame();
+        soloGame.selectGameType("ROLE");
+        UiAssertions.text(soloGame.selectedButton("ROLE"), "Selected", "ROLE is selected");
+        UiAssertions.enabled(soloGame.createButton(), "Create is enabled after selecting ROLE");
+        EditingRoomPage room = soloGame.createGame();
+        UiAssertions.text(room.heading(), "Editing a room", "Create opens the room settings for the solo ROLE game");
+    }
 }
