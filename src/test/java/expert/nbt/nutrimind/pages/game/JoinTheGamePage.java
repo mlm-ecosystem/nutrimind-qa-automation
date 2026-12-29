@@ -64,6 +64,12 @@ public final class JoinTheGamePage extends BasePage {
                 .locator(".mat-mdc-form-field-icon-suffix mat-icon").click();
     }
 
+    public void clearSearchWithKeyboard() {
+        Locator search = gameSearchField();
+        search.press("ControlOrMeta+a");
+        search.press("Backspace");
+    }
+
     public void resetSearch() {
         resetSearchButton().click();
     }

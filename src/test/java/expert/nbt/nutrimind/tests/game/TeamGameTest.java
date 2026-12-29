@@ -356,4 +356,17 @@ public final class TeamGameTest extends BaseTest {
         UiAssertions.hidden(games.noSearchResults(), "the No results found message disappears");
         UiAssertions.visible(games.firstVisibleGameCard(), "the game list returns after clearing the search");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 110: Восстановление списка игр после очистки поискового запроса")
+    public void clearGameSearchWithKeyboardAfterNoResults(Credentials user) {
+        JoinTheGamePage games = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectGuest();
+        UiAssertions.visible(games.firstVisibleGameCard(), "the guest sees the game list before searching");
+        games.searchForGame("Тестовая игра поиск 110");
+        UiAssertions.visible(games.noSearchResults(), "the game search shows No results found");
+        UiAssertions.visible(games.resetSearchButton(), "Reset is visible when no games match");
+        games.clearSearchWithKeyboard();
+        UiAssertions.value(games.gameSearchField(), "", "deleting the selected text clears the game search field");
+        UiAssertions.hidden(games.noSearchResults(), "the No results found message disappears");
+        UiAssertions.visible(games.firstVisibleGameCard(), "the game list returns after clearing the search");
+    }
 }

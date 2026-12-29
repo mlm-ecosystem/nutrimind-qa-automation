@@ -49,7 +49,7 @@ public final class SmokeSuiteDiscoveryTest {
             }
             assertTrue(discovered > 0, "Suite class contains no test methods");
         }
-        assertEquals(ids.size(), 109);
-        for (int id = 1; id <= 109; id++) assertTrue(ids.contains(id), "Missing Smoke ID " + id);
+        assertEquals(ids.size(), 110);
+        for (int id = 1; id <= 110; id++) assertTrue(ids.contains(id), "Missing Smoke ID " + id);
     }
 }
