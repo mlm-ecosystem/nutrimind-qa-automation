@@ -14,12 +14,24 @@ import java.util.regex.Pattern;
 @SuppressWarnings("resource")
 public final class JoinTheGamePage extends BasePage {
     private final Runnable privacy;
+    private final Language language;
     private final UiText text;
 
     public JoinTheGamePage(Page page, TestConfig routes, Runnable privacy, Language language) {
         super(page, routes);
         this.privacy = privacy;
+        this.language = language;
         this.text = new UiText(language);
+    }
+
+    public Locator heading() {
+        return page().getByText(text.text("app.list.txtTilte"), new Page.GetByTextOptions().setExact(true));
+    }
+
+    public CreateNewGamePlayInTeamPage goBack() {
+        page().getByText(text.text("app.buttons.txtBack"), new Page.GetByTextOptions().setExact(true))
+                .filter(new Locator.FilterOptions().setVisible(true)).click();
+        return ready(new CreateNewGamePlayInTeamPage(page(), routes(), privacy, language));
     }
 
     public Locator visibleGameCards() {
@@ -141,6 +153,6 @@ public final class JoinTheGamePage extends BasePage {
     }
 
     @Override protected void waitForPageContent() {
-        page().getByText(text.text("app.list.txtTilte"), new Page.GetByTextOptions().setExact(true)).waitFor();
+        heading().waitFor();
     }
 }

@@ -28,6 +28,10 @@ public final class CreateNewGamePlayInTeamPage extends BasePage {
         this.text = new UiText(language);
     }
 
+    public Locator gameModeHeading() {
+        return page().getByText(text.text("app.stenTwo.txtTitle"), new Page.GetByTextOptions().setExact(true));
+    }
+
     public Locator organizerOption() {
         return page().getByText(text.text("app.stenTwo.txtOnOnesOwn"), new Page.GetByTextOptions().setExact(true))
                 .filter(new Locator.FilterOptions().setVisible(true));

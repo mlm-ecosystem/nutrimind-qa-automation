@@ -369,4 +369,14 @@ public final class TeamGameTest extends BaseTest {
         UiAssertions.hidden(games.noSearchResults(), "the No results found message disappears");
         UiAssertions.visible(games.firstVisibleGameCard(), "the game list returns after clearing the search");
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 111: Возврат со страницы подключения к выбору режима командной игры")
+    public void returnFromJoinGameToTeamModeSelection(Credentials user) {
+        JoinTheGamePage games = openAuthenticatedGame(user, Language.EN).chooseTeamGame().selectGuest();
+        UiAssertions.visible(games.heading(), "Join the game opens for the guest");
+        CreateNewGamePlayInTeamPage teamGame = games.goBack();
+        UiAssertions.visible(teamGame.gameModeHeading(), "Back opens Choose a game mode");
+        UiAssertions.visible(teamGame.organizerOption(), "Organizer is displayed after returning");
+        UiAssertions.visible(teamGame.guestOption(), "Guest is displayed after returning");
+    }
 }
