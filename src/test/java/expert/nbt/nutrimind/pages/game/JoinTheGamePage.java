@@ -59,6 +59,11 @@ public final class JoinTheGamePage extends BasePage {
         return button(text.text("app.buttons.txtCast"));
     }
 
+    public void clearSearchWithCross() {
+        page().locator("mat-form-field").filter(new Locator.FilterOptions().setHas(gameSearchField()))
+                .locator(".mat-mdc-form-field-icon-suffix mat-icon").click();
+    }
+
     public void resetSearch() {
         resetSearchButton().click();
     }
