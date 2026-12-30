@@ -167,4 +167,14 @@ public final class GameBoardTest extends BaseTest {
         UiAssertions.visible(goalDescription.closeButton(), "the close button is displayed");
         goalDescription.closeWithGotItToPreparingGame();
     }
+
+    @Test(groups = "smoke", dataProvider = "primaryUser", description = "Smoke - 114: Закрытие окна «Описание цели» на экране игры с помощью крестика")
+    public void closeGoalDescriptionWithXOnGameBoard(Credentials user) {
+        GameBoardPage board = startSoloQuestViaApi(user, 115, 15); // Stress and adaptation
+        GoalDescriptionModal goal = board.openGoalDescription();
+        UiAssertions.text(goal.title(), "Goal description", "the Goal description dialog opens");
+        GameBoardPage resumedBoard = goal.closeWithX();
+        UiAssertions.hidden(goal.title(), "the Goal description dialog closes after clicking X");
+        UiAssertions.visible(resumedBoard.waitingForTurn(), "the game board is displayed after closing the dialog");
+    }
 }

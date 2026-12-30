@@ -1,5 +1,7 @@
 package expert.nbt.nutrimind.tests;
 
+import expert.nbt.nutrimind.api.SoloGameApiScenario;
+import expert.nbt.nutrimind.pages.game.GameBoardPage;
 import expert.nbt.nutrimind.pages.auth.LoginPage;
 
 import expert.nbt.nutrimind.config.*;
@@ -62,6 +64,12 @@ public abstract class BaseTest implements IHookable {
                     () -> invalidatePrimaryLeasedAccount(session));
         }
         return session.login;
+    }
+
+    protected final GameBoardPage startSoloQuestViaApi(Credentials user, int questId, int cardKitId) {
+        LoginPage loginPage = login();
+        return new SoloGameApiScenario(config).open(loginPage.page(), user, questId, cardKitId,
+                loginPage::protectPrivateInput);
     }
 
     /** Authenticates through UI once per account, then restores the in-memory session for functional tests. */

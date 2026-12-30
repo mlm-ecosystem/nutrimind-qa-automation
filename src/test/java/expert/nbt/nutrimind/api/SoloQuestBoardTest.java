@@ -9,8 +9,7 @@ import org.testng.annotations.Test;
 public final class SoloQuestBoardTest extends BaseTest {
     @Test(dataProvider = "primaryUser", description = "API prepares a solo QUEST and UI opens the game board")
     public void openStartedSoloQuest(Credentials user) {
-        GameBoardPage board = new SoloGameApiScenario(config)
-                .open(login().page(), user, 117, 17, login()::protectPrivateInput);
+        GameBoardPage board = startSoloQuestViaApi(user, 117, 17);
         UiAssertions.enabled(board.makeAMoveButton(), "the solo player can make the first move");
     }
 }

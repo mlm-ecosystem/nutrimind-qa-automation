@@ -11,7 +11,9 @@ import com.microsoft.playwright.options.WaitForSelectorState;
 import expert.nbt.nutrimind.config.TestConfig;
 import expert.nbt.nutrimind.i18n.Language;
 import expert.nbt.nutrimind.i18n.UiText;
+import io.qameta.allure.Allure;
 import java.net.URI;
+import java.util.List;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("resource")
@@ -81,7 +83,27 @@ public final class EditingRoomPage extends BasePage {
                 .filter(new Locator.FilterOptions().setVisible(true));
     }
 
-    public Locator roleCards() {
+    public Locator firstAvailableRole() {
+        return roleCards().first();
+    }
+
+    @FunctionalInterface
+    public interface RoleCheck {
+        void verify(String role);
+    }
+
+    public void selectEachAvailableRole(RoleCheck... checks) {
+        List<String> titles = roleCards().locator(".title-rq").allInnerTexts();
+        if (titles.isEmpty()) throw new IllegalStateException("No role titles found in the room");
+        Allure.step("Available roles: " + titles.size());
+        for (String title : titles) {
+            String role = title.strip();
+            selectRole(role);
+            for (RoleCheck check : checks) check.verify(role);
+        }
+    }
+
+    private Locator roleCards() {
         return page().locator(".item-rq").filter(new Locator.FilterOptions().setVisible(true));
     }
 
@@ -91,8 +113,8 @@ public final class EditingRoomPage extends BasePage {
         return roleCards().filter(new Locator.FilterOptions().setHas(title));
     }
 
-    public void selectRole(String name) {
-        roleCard(name).click();
+    private void selectRole(String name) {
+        if (!selectedRole(name).isVisible()) roleCard(name).click();
     }
 
     public Locator selectedRole(String name) {

@@ -7,6 +7,7 @@ import expert.nbt.nutrimind.pages.game.EditingRoomPage;
 import expert.nbt.nutrimind.pages.game.ChooseGameTypePage;
 
 import expert.nbt.nutrimind.config.Credentials;
+import expert.nbt.nutrimind.support.SoloRoleAssertions;
 import expert.nbt.nutrimind.i18n.Language;
 import expert.nbt.nutrimind.support.UiAssertions;
 import io.qameta.allure.*;
@@ -646,32 +647,11 @@ public final class SoloGameTest extends BaseTest {
         EditingRoomPage room = soloGame.createGame();
         UiAssertions.text(room.heading(), "Editing a room", "the solo ROLE room opens");
 
-        String nightShiftWorker = "Рабочий на ночных дежурствах";
-        room.selectRole(nightShiftWorker);
-        UiAssertions.visible(room.selectedRole(nightShiftWorker), "the selected role is highlighted: " + nightShiftWorker);
-        UiAssertions.text(room.goal(Language.EN), room.roleGoal(nightShiftWorker), "Goal matches the role card: " + nightShiftWorker);
-        UiAssertions.containsText(room.goalDescription(Language.EN), "Мужчина или женщина на ночных дежурствах",
-                "Goal description matches the role: " + nightShiftWorker);
-
-        String childlessCityResident = "Бездетный в мегаполисе";
-        room.selectRole(childlessCityResident);
-        UiAssertions.visible(room.selectedRole(childlessCityResident), "the selected role is highlighted: " + childlessCityResident);
-        UiAssertions.text(room.goal(Language.EN), room.roleGoal(childlessCityResident), "Goal matches the role card: " + childlessCityResident);
-        UiAssertions.containsText(room.goalDescription(Language.EN), "Бездетный мужчина, работает в дневное время",
-                "Goal description matches the role: " + childlessCityResident);
-
-        String personWithObesity = "Человек с ожирением";
-        room.selectRole(personWithObesity);
-        UiAssertions.visible(room.selectedRole(personWithObesity), "the selected role is highlighted: " + personWithObesity);
-        UiAssertions.text(room.goal(Language.EN), room.roleGoal(personWithObesity), "Goal matches the role card: " + personWithObesity);
-        UiAssertions.containsText(room.goalDescription(Language.EN), "человек с избыточной массой тела или ожирением",
-                "Goal description matches the role: " + personWithObesity);
-
-        String tiredMother = "Уставшая мама";
-        room.selectRole(tiredMother);
-        UiAssertions.visible(room.selectedRole(tiredMother), "the selected role is highlighted: " + tiredMother);
-        UiAssertions.text(room.goal(Language.EN), room.roleGoal(tiredMother), "Goal matches the role card: " + tiredMother);
-        UiAssertions.containsText(room.goalDescription(Language.EN), "Уставшая мать маленьких детей",
-                "Goal description matches the role: " + tiredMother);
+        UiAssertions.visible(room.firstAvailableRole(), "at least one role is available for the current account");
+        SoloRoleAssertions roles = new SoloRoleAssertions(room, Language.EN);
+        room.selectEachAvailableRole(
+                roles::assertHighlighted,
+                roles::assertGoalMatchesCard,
+                roles::assertDescriptionMatchesRole);
     }
 }

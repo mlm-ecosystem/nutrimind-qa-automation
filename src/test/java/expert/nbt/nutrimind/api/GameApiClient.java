@@ -14,12 +14,20 @@ public final class GameApiClient {
         this.request = request;
     }
 
-    public void startSoloGame(RoomApiClient.Room room) {
+    public Map<String, Object> questInfo(int questId) {
+        Response response = given().spec(request).get("/quests/" + questId);
+        if (response.statusCode() != 200)
+            throw new IllegalStateException("Load quest failed with HTTP " + response.statusCode());
+        return response.jsonPath().getMap("quest");
+    }
+
+    public String startSoloGame(RoomApiClient.Room room) {
         Response response = given().spec(request)
                 .body(Map.of("starting_level", 1))
                 .post(room.path() + "/game-start");
         if (response.statusCode() / 100 != 2)
             throw new IllegalStateException("Start solo game failed with HTTP " + response.statusCode());
+        return response.asString();
     }
 
     public void configureStarter(RoomApiClient.Room room, Map<String, Object> player,

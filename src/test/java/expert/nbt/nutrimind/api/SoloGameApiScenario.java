@@ -1,11 +1,10 @@
 package expert.nbt.nutrimind.api;
 
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import expert.nbt.nutrimind.config.Credentials;
 import expert.nbt.nutrimind.config.TestConfig;
 import expert.nbt.nutrimind.pages.game.GameBoardPage;
-import expert.nbt.nutrimind.pages.game.EditingRoomPage;
-import expert.nbt.nutrimind.pages.game.WaitingForPlayersPage;
 import expert.nbt.nutrimind.support.RoomCleanup;
 import java.util.Map;
 
@@ -28,15 +27,36 @@ public final class SoloGameApiScenario {
         Map<String, Object> player = rooms.createStarter(room);
         games.configureStarter(room, player, questId, cardKitId);
 
+        Map<String, Object> quest = games.questInfo(questId);
+
         page.navigate(config.game(""));
         page.evaluate("state => Object.entries(state).forEach(([k,v]) => sessionStorage.setItem(k, JSON.stringify(v)))",
                 Map.of("user", session.user(), "player", player, "app_language", "en",
-                        "typeGame", "quest", "gamePeople", "one"));
-        // The API prepares the room/player payload only. Keep the remaining transition
-        // in the UI so Angular initializes the room state exactly as a real user flow.
-        page.navigate(config.game("waiting/" + room.uuid()));
-        EditingRoomPage editing = new EditingRoomPage(page, config, protect);
-        WaitingForPlayersPage waiting = editing.saveEdits();
-        return waiting.startTheGame();
+                        "typeGame", "quest", "gamePeople", "one", "QuestInfo", quest));
+        page.navigate(config.game("lobby/" + room.uuid()));
+        Locator lobby = page.locator("app-tmp-wt-finished");
+        lobby.waitFor();
+        page.waitForFunction("() => sessionStorage.getItem('Fields') && sessionStorage.getItem('questsAll')");
+        publishStartedGame(lobby, games.startSoloGame(room));
+        GameBoardPage board = new GameBoardPage(page, config, protect);
+        board.waitUntilReady();
+        return board;
+    }
+
+    private static void publishStartedGame(Locator lobby, String startResponse) {
+        // The REST endpoint starts the room. The client builds the board and publishes it to Firebase.
+        lobby.evaluate("""
+                async (element, response) => {
+                    const {room} = JSON.parse(response);
+                    const lobby = window.ng?.getComponent(element);
+                    if (!lobby) throw new Error("Board setup requires Angular debug APIs in the test environment");
+                    if (room.uuid !== lobby.roomInfo().uuid) throw new Error("Started room does not match the lobby");
+                    const player = room.players.find(p => p.player_id === lobby.player().player_id);
+                    player.my_field = lobby.fieldBuilder.playerFields(room.players, player, room.type);
+                    player.successesInGame = 0;
+                    room.playersFields = lobby.fieldBuilder.playersFieldId;
+                    await lobby.rdUse.updateStatusGameInprogress(player.player_id, room);
+                }
+                """, startResponse);
     }
 }
